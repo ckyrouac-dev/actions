@@ -4,6 +4,11 @@
     "tags": "tag:bootc-dev-sandbox",
     "proxy": "http://100.114.231.4:18080"
   },
+  "ckyrouac": {
+    "oauth-client-id": "T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL",
+    "tags": "tag:gh-runner",
+    "proxy": "http://100.105.16.125:18080"
+  },
   "cgwalters-forge-stage": {
     "oauth-client-id": "Tu4811111111CNTRL-kv9jWbPMEU11CNTRL",
     "tags": "tag:bootc-dev-sandbox",
