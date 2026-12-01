@@ -1,4 +1,4 @@
-# The agent job of both wrappers, cgwalters-agentic-job.yml and
+# The agent job of both wrappers, ckyrouac-agentic-job.yml and
 # cgwalters-review.yml, which call it by local path, so at their own
 # commit. It is agentic-job's agent.yml (at the release the wrappers pin)
 # with this deployment's tailnet join, in a file of its own for the same
@@ -17,7 +17,7 @@
 # repository secret comes here: an inference key or MCP credential would
 # need a second user, which `run` refuses.
 # The independent prose call uses this same runner and single-use join boundary.
-name: cgwalters-agent
+name: ckyrouac-agent
 
 on:
   workflow_call:
@@ -138,7 +138,7 @@ jobs:
         env:
           SOURCE_REPOSITORY: ${{ fromJSON(inputs.policy).source-repository }}
           SOURCE_SHA: ${{ fromJSON(inputs.policy).source-sha }}
-          EXPECTED_REPOSITORY: cgwalters-forge/agentic-job
+          EXPECTED_REPOSITORY: ckyrouac/agentic-job
         run: |
           echo "$SOURCE_REPOSITORY at $SOURCE_SHA"
           [[ "$SOURCE_REPOSITORY" == "$EXPECTED_REPOSITORY" && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] ||
@@ -185,7 +185,7 @@ jobs:
       # agent's. Pinned: main must not change privileged code behind a
       # caller's reviewed wrapper pin. Renovate moves it (renovate.json).
       - name: Join the tailnet
-        uses: cgwalters-forge/actions/tailscale@e084c52a9aa07f1279182cfc738de68b96016278 # from main
+        uses: ckyrouac/actions/tailscale@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         with:
           authkey: ${{ secrets.TAILNET_KEY }}
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}-agent
@@ -231,7 +231,7 @@ jobs:
           fi
       - name: Prepare the agents and trusted helper
         run: sudo /usr/local/bin/agentic-job sandbox prepare --config "$RUNNER_TEMP/agentic-job-host.toml"
-      - uses: cgwalters-forge/actions/secure-host@f5fb535d93f9451a5de1cbc13e61921bb67782ee # from main
+      - uses: ckyrouac/actions/secure-host@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         with:
           config: ${{ runner.temp }}/agentic-job-host.toml
           egress: ${{ steps.host-config.outputs.egress }}

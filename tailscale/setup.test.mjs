@@ -22,6 +22,14 @@ test('known organizations supply join settings and proxy', () => {
   }
 });
 
+test('ckyrouac tailnet uses its federated identity and self-hosted Praxis broker', () => {
+  const result = settings('ckyrouac');
+  assert.equal(result['oauth-client-id'], 'T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL');
+  assert.equal(result.audience, 'api.tailscale.com/T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL');
+  assert.equal(result.tags, 'tag:gh-runner');
+  assert.equal(result.proxy, 'http://100.105.16.125:18080');
+});
+
 test('each setting can be overridden and audience follows an overridden client', () => {
   assert.deepEqual(settings('bootc-dev', {
     'oauth-client-id': 'custom', tags: 'tag:custom', proxy: 'http://example.test',
@@ -62,14 +70,14 @@ test('an unlisted organization joins with its own client ID and tags, both', () 
 // deployment sets its login once; the agent job joins with its key.
 test('both wrappers join with the repository variables for the login', () => {
   const read = file => readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
-  for (const file of ['cgwalters-agentic-job.yml', 'cgwalters-review.yml']) {
+  for (const file of ['ckyrouac-agentic-job.yml', 'cgwalters-review.yml']) {
     const join = read(file).split('- name: Join the tailnet and mint the agent job\'s key\n')[1]
       .split(/\n {6}- /)[0].split('\n        with:\n')[1];
     assert.match(join, /\n {10}oauth-client-id: \$\{\{ vars\.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID \}\}\n/, file);
     assert.match(join, /\n {10}tags: \$\{\{ vars\.AGENTIC_JOB_TAILSCALE_TAGS \}\}(\n|$)/, file);
     assert.doesNotMatch(join, /inputs\./, file);
   }
-  const agent = read('cgwalters-agent.yml').split('- name: Join the tailnet\n')[1].split(/\n {6}- /)[0];
+  const agent = read('ckyrouac-agent.yml').split('- name: Join the tailnet\n')[1].split(/\n {6}- /)[0];
   assert.doesNotMatch(agent, /oauth-client-id|vars\.|inputs\./);
 });
 
@@ -80,7 +88,7 @@ test('the setup subprocess appends outputs and rejects injection before writing'
   try {
     for (const scenario of [
       { owner: 'bootc-dev', overrides: {}, status: 0 },
-      { owner: 'cgwalters-forge', overrides: {
+      { owner: 'ckyrouac', overrides: {
         OAUTH_CLIENT_ID: 'custom', AUDIENCE: 'custom-audience',
         TAGS: 'tag:custom', PROXY: 'http://example.test',
       }, status: 0 },

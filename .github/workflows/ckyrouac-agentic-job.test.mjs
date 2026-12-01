@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 // Non-JavaScript wrapper tests live in lint/tests/{wrappers,register_preflight}.rs.
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const workflow = readFileSync(new URL('./cgwalters-agentic-job.yml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('./ckyrouac-agentic-job.yml', import.meta.url), 'utf8');
 
 // Renovate's matchStrings are JavaScript regular expressions, so this one
 // runs them here rather than in lint/tests/wrappers.rs.
@@ -16,14 +16,14 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   assert.equal(config.customManagers.length, 1);
   const manager = config.customManagers[0];
   assert.equal(manager.customType, 'regex');
-  assert.deepEqual(manager.managerFilePatterns, ['/^\\.github/workflows/cgwalters-(?:review|agentic-job|agent)\\.yml$/']);
+  assert.deepEqual(manager.managerFilePatterns, ['/^\\.github/workflows/(?:cgwalters-review|ckyrouac-agentic-job|ckyrouac-agent|secure-host)\\.yml$/']);
   const eligible = new RegExp(manager.managerFilePatterns[0].slice(1, -1));
-  for (const file of ['cgwalters-review', 'cgwalters-agentic-job', 'cgwalters-agent']) {
+  for (const file of ['cgwalters-review', 'ckyrouac-agentic-job', 'ckyrouac-agent', 'secure-host']) {
     assert.ok(eligible.test(`.github/workflows/${file}.yml`));
   }
   assert.ok(!eligible.test('.github/workflows/review.yml'));
   assert.equal(manager.datasourceTemplate, 'git-refs');
-  assert.equal(manager.packageNameTemplate, 'https://github.com/cgwalters-forge/actions');
+  assert.equal(manager.packageNameTemplate, 'https://github.com/ckyrouac/actions');
   assert.equal(manager.currentValueTemplate, 'main');
   const pattern = new RegExp(manager.matchStrings[0], 'g');
   const wrapper = read('./cgwalters-review.yml');
@@ -32,7 +32,7 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   for (const pin of pins) assert.match(pin.groups.currentDigest, /^[0-9a-f]{40}$/);
   // Exercise successive digest-only updates, including after main advances
   // again: preserve paths and the prose marker, never generate `# main`.
-  for (const file of ['./cgwalters-review.yml', './cgwalters-agentic-job.yml', './cgwalters-agent.yml']) {
+  for (const file of ['./cgwalters-review.yml', './ckyrouac-agentic-job.yml', './ckyrouac-agent.yml', './secure-host.yml']) {
     const original = read(file);
     const count = [...original.matchAll(pattern)].length;
     let updated = original;
@@ -45,9 +45,10 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   }
   // admit and deployment for the dispatch wrapper's review path, and each
   // wrapper's register job's tailnet join; the shared agent job's join.
-  for (const [file, count] of [['./cgwalters-agentic-job.yml', 3], ['./cgwalters-agent.yml', 1]]) {
+  for (const [file, count] of [['./ckyrouac-agentic-job.yml', 5], ['./ckyrouac-agent.yml', 2]]) {
     assert.equal([...read(file).matchAll(pattern)].length, count, file);
   }
+  assert.equal([...read('./secure-host.yml').matchAll(pattern)].length, 1);
   assert.deepEqual(config.packageRules, [{
     description: "Update the review wrapper's own-action commits together through review, even without release tags",
     matchManagers: ['custom.regex'], matchDatasources: ['git-refs'],
@@ -288,6 +289,21 @@ test('max-requests defaults to 400 and passes through for a real agent', async (
   assert.equal((await target({ MAX_REQUESTS: '1000', AGENT: 'claude' }))['max-requests'], '1000');
   assert.equal((await target({ MAX_REQUESTS: '1', AGENT: 'vibe', AGENT_MODEL: 'devstral-small-latest' }))['max-requests'], '1');
   await assert.rejects(target({ AGENT: 'fake' }), /fake is unsupported by this wrapper/);
+});
+
+test('deployment defaults select Claude and its public configuration repository', async () => {
+  const deployment = JSON.parse(read('../../deployment/deployment.json'));
+  assert.deepEqual(deployment, {
+    'agent-config-repo': 'ckyrouac/agenthome',
+    'agent-model': 'claude-opus-5-5',
+  });
+  const outputs = await target({ AGENT: 'claude', AGENT_CONFIG_REPO: deployment['agent-config-repo'] });
+  assert.equal(outputs.agent, 'claude');
+  assert.equal(outputs['model'], 'p/m');
+  assert.equal(outputs['agent-config-repo'], 'ckyrouac/agenthome');
+  assert.equal(outputs['agent-config-path'], 'p');
+  assert.match(workflow, /\n {10}AGENT: \$\{\{ inputs\.agent \|\| vars\.AGENT \|\| 'claude' \}\}\n/);
+  assert.match(read('./cgwalters-review.yml'), /agent: \$\{\{ vars\.AGENT \|\| 'claude' \}\}/);
 });
 
 test('max-requests outside 1 to 1000 fails the run', async () => {
