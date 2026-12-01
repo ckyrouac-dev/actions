@@ -2,7 +2,7 @@
 //! and the few steps of theirs that are shell, run through bash. The tests
 //! that execute the target job's github-script step or Renovate's regular
 //! expressions stay in
-//! cgwalters-agentic-job.test.mjs.
+//! ckyrouac-agentic-job.test.mjs.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -12,11 +12,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
-const AGENTIC_JOB: &str = ".github/workflows/cgwalters-agentic-job.yml";
+const AGENTIC_JOB: &str = ".github/workflows/ckyrouac-agentic-job.yml";
 const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
 const REVIEW_CALLER: &str = ".github/workflows/review.yml";
 // Both wrappers' agent job, called by local path.
-const AGENT: &str = ".github/workflows/cgwalters-agent.yml";
+const AGENT: &str = ".github/workflows/ckyrouac-agent.yml";
 
 // Keep refused legacy inputs declared so callers get an actionable target
 // error, but never forward a provider credential or session listener to the
@@ -202,7 +202,7 @@ fn main_pin(r: &str) -> bool {
 // of its parser; this offline contract keeps every wrapper on that marker.
 #[test]
 fn main_pins_use_the_tested_annotation() {
-    let commit = "e084c52a9aa07f1279182cfc738de68b96016278";
+    let commit = "182baa715131c6683e9f9f0ad22b062fcd32fc09";
     assert!(main_pin(&format!("{commit} {MAIN_PIN_COMMENT}")));
     assert!(!main_pin(&format!("{commit} # main")));
     for file in [AGENTIC_JOB, REVIEW, AGENT] {
@@ -211,7 +211,7 @@ fn main_pins_use_the_tested_annotation() {
             if is_commit(r) {
                 let pin = captures(
                     &text,
-                    &format!("uses: cgwalters-forge/actions/{action}@{r}"),
+                    &format!("uses: ckyrouac/actions/{action}@{r}"),
                 );
                 assert!(
                     pin.iter().all(|c| c.trim() == MAIN_PIN_COMMENT),
@@ -224,7 +224,7 @@ fn main_pins_use_the_tested_annotation() {
 
 /// Each (action, ref) of TEXT's calls of this repository's actions.
 fn own_action_refs(text: &str) -> Vec<(&str, &str)> {
-    text.match_indices("uses: cgwalters-forge/actions/")
+    text.match_indices("uses: ckyrouac/actions/")
         .filter_map(|(i, prefix)| {
             let rest = &text[i + prefix.len()..];
             let token = &rest[..rest.find(char::is_whitespace).unwrap_or(rest.len())];
@@ -295,7 +295,7 @@ fn dispatched_review_keeps_base_policy_and_credential_free_head_access() {
     let agent_job = job(&workflow, "agent");
     for required in [
         line(6, "github-reads: ${{ inputs.kind != 'review' }}"),
-        line(4, "uses: ./.github/workflows/cgwalters-agent.yml"),
+        line(4, "uses: ./.github/workflows/ckyrouac-agent.yml"),
     ] {
         assert!(
             agent_job.contains(&required),
@@ -330,7 +330,7 @@ fn dispatched_review_keeps_base_policy_and_credential_free_head_access() {
 fn broker_defaults_follow_the_tailnet_configuration() {
     let tailnets: serde_json::Value =
         serde_json::from_str(&read("tailscale/tailnets.json")).unwrap();
-    let broker = tailnets["cgwalters-forge"]["proxy"].as_str().unwrap();
+    let broker = tailnets["ckyrouac"]["proxy"].as_str().unwrap();
     let review = read(REVIEW);
     let fallbacks: Vec<_> = review
         .split("vars.INFERENCE_URL || '")
@@ -521,7 +521,7 @@ fn admits_first(text: &str, gate: &str) {
     );
     assert!(
         first_steps(body).iter().any(|step| step
-            .strip_prefix("- uses: cgwalters-forge/actions/admit@")
+            .strip_prefix("- uses: ckyrouac/actions/admit@")
             .is_some_and(|r| r == "main" || main_pin(r))),
         "{gate} begins with the admit action"
     );
@@ -627,7 +627,7 @@ fn lock_documented_caller_is_this_one_called_at_main() {
     let block = block.expect("README.md documents the caller");
     assert_eq!(
         code(block),
-        lock_caller("cgwalters-forge/actions/.github/workflows/lock-new-items.yml@main")
+        lock_caller("ckyrouac/actions/.github/workflows/lock-new-items.yml@main")
     );
 }
 
@@ -692,26 +692,19 @@ fn review_wrapper_pins_its_own_actions_by_full_commit() {
         for (action, r) in refs {
             assert!(is_commit(r), "{file}: {action}: {r}");
         }
-        for r in captures(&text, "uses: cgwalters-forge/actions/tailscale@") {
+        for r in captures(&text, "uses: ckyrouac/actions/tailscale@") {
             assert!(main_pin(r), "{file}: {r}");
         }
     }
 }
 
 #[test]
-fn dispatch_wrapper_still_follows_main_for_its_own_actions() {
+fn dispatch_wrapper_pins_its_own_actions_to_the_configured_revision() {
     let workflow = read(AGENTIC_JOB);
     let refs = own_action_refs(&workflow);
-    assert_eq!(
-        refs.iter()
-            .copied()
-            .filter(|(_, r)| *r == "main")
-            .collect::<Vec<_>>(),
-        [("admit", "main"), ("deployment", "main")]
-    );
     assert_eq!(refs.len(), 5);
-    for (action, r) in refs.into_iter().filter(|(_, r)| *r != "main") {
-        assert!(is_commit(r), "{action}: {r}");
+    for (action, r) in refs {
+        assert_eq!(r, "182baa715131c6683e9f9f0ad22b062fcd32fc09", "{action}: {r}");
     }
 }
 
@@ -983,15 +976,12 @@ fn review_task_requires_project_visibility_before_claiming_missing_membership() 
     }
 }
 
-// agentic-job is called at one release: check, apply, prepare and run
-// refuse calls that resolved to different commits, which following main
-// produced for runs spanning an agentic-job merge (tracker#544).
-// Our own admit and deployment actions still follow main for every kind but
-// review.
+// Policy, check and apply share one agentic-job commit. The deployment's
+// own actions use the reviewed snapshot that contains its owner/default data.
 #[test]
-fn agentic_job_is_called_at_one_release_our_own_actions_at_main() {
+fn agentic_job_and_own_actions_use_the_reviewed_commits() {
     let workflow = read(AGENTIC_JOB);
-    let refs: Vec<_> = captures(&workflow, "uses: cgwalters-forge/")
+    let refs: Vec<_> = captures(&workflow, "uses: ckyrouac/")
         .into_iter()
         .filter_map(|rest| {
             let (token, comment) = rest
@@ -1031,7 +1021,7 @@ fn agentic_job_is_called_at_one_release_our_own_actions_at_main() {
         assert!(
             read(file).contains(&line(
                 10,
-                "EXPECTED_REPOSITORY: cgwalters-forge/agentic-job"
+                "EXPECTED_REPOSITORY: ckyrouac/agentic-job"
             )),
             "{file}"
         );
@@ -1170,10 +1160,10 @@ fn dependabot_proposes_new_agentic_job_tags_as_one_group() {
     assert!(config.contains(&line(6, "interval: daily")));
     assert!(
         config.contains(
-            "\n      agentic-job:\n        patterns: [\"cgwalters-forge/agentic-job*\"]\n"
+            "\n      agentic-job:\n        patterns: [\"ckyrouac/agentic-job*\"]\n"
         )
     );
-    assert!(config.contains(&line(6, "exclude: [\"cgwalters-forge/agentic-job*\"]")));
+    assert!(config.contains(&line(6, "exclude: [\"ckyrouac/agentic-job*\"]")));
 }
 
 // A second deployment's copy sets its configuration repository in
@@ -1187,7 +1177,7 @@ fn configuration_repository_defaults_to_deployment_json_after_the_input_and_the_
         "AGENT_CONFIG_REPO: ${{ inputs.agent-config-repo || vars.AGENT_CONFIG_REPO || steps.deployment.outputs.agent-config-repo }}"
     )));
     assert!(job(&workflow, "target").contains(
-        "\n      - uses: cgwalters-forge/actions/deployment@main\n        id: deployment\n"
+        "\n      - uses: ckyrouac/actions/deployment@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main\n        id: deployment\n"
     ));
     let action = read("deployment/action.yml");
     assert!(line_then(
@@ -1195,6 +1185,20 @@ fn configuration_repository_defaults_to_deployment_json_after_the_input_and_the_
         &line(2, "agent-config-repo:"),
         &line(4, "value: ${{ steps.read.outputs.agent-config-repo }}")
     ));
+    let review = read(REVIEW);
+    let admit = &needs_graph(&review)["admit"].body;
+    assert!(admit.contains(&line(
+        6,
+        "agent-config-repo: ${{ steps.deployment.outputs.agent-config-repo }}"
+    )));
+    assert!(review.contains(&line(
+        6,
+        "agent-config-repo: ${{ (vars.AGENT == '' || vars.AGENT == 'claude' || vars.AGENT == 'opencode') && (vars.AGENT_CONFIG_REPO || needs.admit.outputs.agent-config-repo) || (vars.AGENT == 'vibe' && vars.AGENT_CONFIG_REPO) || '' }}"
+    )));
+    assert!(review.contains(&line(
+        6,
+        "agent-config-path: ${{ (vars.AGENT == '' || vars.AGENT == 'claude' || vars.AGENT == 'opencode') && (vars.AGENT_CONFIG_PATH || 'opencode') || (vars.AGENT == 'vibe' && vars.AGENT_CONFIG_PATH) || '' }}"
+    )));
 }
 
 // Likewise the model, in both wrappers; the review wrapper has no steps
@@ -1219,7 +1223,7 @@ fn model_defaults_to_deployment_json_after_the_input_and_the_variable() {
         6,
         "agent-model: ${{ steps.deployment.outputs.agent-model }}"
     )));
-    let deployment = "\n      - uses: cgwalters-forge/actions/deployment@";
+    let deployment = "\n      - uses: ckyrouac/actions/deployment@";
     assert!(admit.match_indices(deployment).any(|(i, _)| {
         admit[i + deployment.len()..]
             .split_once('\n')
@@ -1339,7 +1343,7 @@ fn safe_output_contract_keeps_caller_bounds_counts_and_apply_token() {
 fn agent_joins_the_tailnet_with_the_register_jobs_key() {
     let agent = job(&read(AGENT), "agent");
     assert!(agent.contains(
-        "\n      - name: Join the tailnet\n        uses: cgwalters-forge/actions/tailscale@"
+        "\n      - name: Join the tailnet\n        uses: ckyrouac/actions/tailscale@"
     ));
     assert!(agent.contains(&line(10, "authkey: ${{ secrets.TAILNET_KEY }}")));
     for file in [AGENTIC_JOB, REVIEW] {

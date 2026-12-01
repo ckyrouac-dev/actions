@@ -10,7 +10,7 @@ const PREFLIGHT: &str = "Refuse unsupported child agents before credentials";
 fn register_preflight_precedes_credentials_and_preserves_configuration() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let mut scripts = Vec::new();
-    for file in ["cgwalters-agentic-job.yml", "cgwalters-review.yml"] {
+    for file in ["ckyrouac-agentic-job.yml", "cgwalters-review.yml"] {
         let text = fs::read_to_string(root.join(".github/workflows").join(file)).unwrap();
         let documents = YamlLoader::load_from_str(&text).unwrap();
         let steps = documents[0]["jobs"]["register"]["steps"]

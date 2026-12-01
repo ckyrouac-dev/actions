@@ -1,4 +1,4 @@
-# cgwalters-agentic-job: an agent run of cgwalters-forge/agentic-job with
+# ckyrouac-agentic-job: an agent run of ckyrouac/agentic-job with
 # everything that is this deployment's and not the generic project's: the
 # tailnet join, the inference proxy and its audience, the runner, the agent
 # and its model. Every repository of ours calls this one file at main. Any
@@ -8,9 +8,9 @@
 # has a caller to copy.
 #
 # The policy, check and apply workflows and the prepare, secure-host and run
-# actions are cgwalters-forge/agentic-job's at a release (its
+# actions are ckyrouac/agentic-job's at a release (its
 # docs/workflow.md, "The pieces, and an agent job of your own"); the
-# register job is this file's and the agent job is cgwalters-agent.yml,
+# register job is this file's and the agent job is ckyrouac-agent.yml,
 # called by local path so at this file's commit, so that the tailnet join
 # can be a step of them. The agent is the runner's user, the only agent
 # user since agentic-job#2989, and its job has no identity token: the
@@ -27,7 +27,7 @@
 # dependabot proposes newer ones as one change.
 #
 # Nesting: the caller, this file, then policy.yml, check.yml, apply.yml,
-# or cgwalters-agent.yml, none of which calls
+# or ckyrouac-agent.yml, none of which calls
 # another workflow: three of the four levels GitHub allows. The secret and
 # the permissions only narrow on the way down.
 #
@@ -47,7 +47,7 @@
 # the union of the jobs here; each job takes only its own part, and only
 # the register job and check's detect job the identity token. `vars` here
 # are the calling repository's.
-name: cgwalters-agentic-job
+name: ckyrouac-agentic-job
 
 on:
   workflow_call:
@@ -115,7 +115,7 @@ on:
         default: false
       # Deployment settings, for a caller that must differ; see the header.
       agent:
-        description: "opencode, claude or vibe; empty: the variable AGENT, else opencode. fake is unsupported"
+        description: "opencode, claude or vibe; empty: the variable AGENT, else claude. fake is unsupported"
         type: string
         default: ""
       model:
@@ -238,19 +238,19 @@ jobs:
       # gets identity tokens with this file's `job_workflow_ref`, which the
       # broker and the tailnet admit: refuse an owner not ours here, on a
       # hosted runner, before that job is scheduled.
-      - uses: cgwalters-forge/actions/admit@main
+      - uses: ckyrouac/actions/admit@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         if: ${{ inputs.kind != 'review' }}
       # Moving main must not replace privileged code behind a reviewed pin.
-      - uses: cgwalters-forge/actions/admit@e084c52a9aa07f1279182cfc738de68b96016278 # from main
+      - uses: ckyrouac/actions/admit@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         if: ${{ inputs.kind == 'review' }}
       # The model and configuration repository defaults below, from
       # deployment/deployment.json, so that a second deployment's copy sets
       # them there rather than in this file (its copy repoints these
       # `uses:` lines at itself too, which GitHub requires be literal).
-      - uses: cgwalters-forge/actions/deployment@main
+      - uses: ckyrouac/actions/deployment@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         id: deployment
         if: ${{ inputs.kind != 'review' }}
-      - uses: cgwalters-forge/actions/deployment@e084c52a9aa07f1279182cfc738de68b96016278 # from main
+      - uses: ckyrouac/actions/deployment@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         id: review-deployment
         if: ${{ inputs.kind == 'review' }}
       # Trusted pinned code only; no target checkout and no write token.
@@ -274,13 +274,13 @@ jobs:
           IDLE_MINUTES: ${{ inputs.idle-minutes }}
           # The deployment's defaults: the one place they are written, but
           # for AGENT_MODEL's and AGENT_CONFIG_REPO's, which deployment.json holds.
-          AGENT: ${{ inputs.agent || vars.AGENT || 'opencode' }}
+          AGENT: ${{ inputs.agent || vars.AGENT || 'claude' }}
           AGENT_MODEL: ${{ inputs.model || vars.AGENT_MODEL || steps.deployment.outputs.agent-model }}
           AGENT_RUNNER: ${{ inputs.runner || vars.AGENT_RUNNER || '"ubuntu-26.04"' }}
           # The broker's URL and audience default together, in the script.
           INFERENCE_URL: ${{ inputs.inference-url || vars.INFERENCE_URL }}
           INFERENCE_AUDIENCE: ${{ inputs.inference-audience || vars.INFERENCE_AUDIENCE }}
-          BROKER_URL: http://100.114.231.4:18080
+          BROKER_URL: http://100.105.16.125:18080
           BROKER_AUDIENCE: praxis-credential-broker
           INFERENCE_REGISTER: ${{ inputs.inference-register }}
           INFERENCE_PROVIDER: ${{ inputs.inference-provider }}
@@ -305,7 +305,7 @@ jobs:
             // the API, as not every event's payload names the repository.
             const { data: caller } = await github.rest.repos.get(context.repo);
             if (caller.private !== false || caller.visibility !== 'public') {
-              throw new Error('cgwalters-agentic-job runs only from a public repository');
+              throw new Error('ckyrouac-agentic-job runs only from a public repository');
             }
             const profile = process.env.PROFILE;
             // A session is a repository-triage run on one issue (tracker#1505):
@@ -554,7 +554,7 @@ jobs:
   # on no event here.
   policy:
     needs: target
-    uses: cgwalters-forge/agentic-job/.github/workflows/policy.yml@740ff7ff4dcef59dcb0619eb14d0e357c3193f62 # v0.6.15
+    uses: ckyrouac/agentic-job/.github/workflows/policy.yml@b643c58cc1663aa94e834616721ccc5deb0d9ffe
     # The write scopes are for the notify job alone, which posts the one
     # status comment; the policy job itself downscopes to read. The apply
     # token lets notify post it on an item of another repository, which the
@@ -643,7 +643,7 @@ jobs:
     outputs:
       run-token: ${{ steps.register.outputs.run-token }}
       tailnet-key: ${{ steps.tailnet.outputs.key }}
-      # For the agent job's check of the key (cgwalters-agent.yml).
+      # For the agent job's check of the key (ckyrouac-agent.yml).
       tailnet-key-attempt: ${{ github.run_attempt }}
       tailnet-key-minted-at: ${{ steps.minted.outputs.at }}
     steps:
@@ -655,7 +655,7 @@ jobs:
         env:
           SOURCE_REPOSITORY: ${{ needs.policy.outputs.source-repository }}
           SOURCE_SHA: ${{ needs.policy.outputs.source-sha }}
-          EXPECTED_REPOSITORY: cgwalters-forge/agentic-job
+          EXPECTED_REPOSITORY: ckyrouac/agentic-job
           BINARY: ${{ needs.policy.outputs.binary-artifact-id }}
           POLICY: ${{ needs.policy.outputs.policy-artifact-id }}
         run: |
@@ -693,7 +693,7 @@ jobs:
       - name: The key's mint time
         id: minted
         run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
-      # Pinned, as in cgwalters-agent.yml: main must not change privileged
+      # Pinned, as in ckyrouac-agent.yml: main must not change privileged
       # code behind a caller's reviewed wrapper pin. The calling
       # repository's tailnet login, for an organization tailnets.json
       # doesn't list; set, it replaces a listed one's too. Not
@@ -701,7 +701,7 @@ jobs:
       # organization may already set for an OAuth client of another use.
       - name: Join the tailnet and mint the agent job's key
         id: tailnet
-        uses: cgwalters-forge/actions/tailscale@e084c52a9aa07f1279182cfc738de68b96016278 # from main
+        uses: ckyrouac/actions/tailscale@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
         with:
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
@@ -716,7 +716,7 @@ jobs:
           "$JOB_DIR/agentic-job" register --config "$JOB_DIR/config.toml" --output "$GITHUB_OUTPUT"
 
   # The agent, as the runner's user without root, on the caller's runner
-  # (cgwalters-agent.yml): a call, so that the run token and the tailnet
+  # (ckyrouac-agent.yml): a call, so that the run token and the tailnet
   # key are secrets of it, masked in every log of its job. Read only, and
   # nothing more: `run` hands that job's token to the agent for GitHub
   # reads, and no check sees what it was granted.
@@ -728,7 +728,7 @@ jobs:
       issues: read
       pull-requests: read
       actions: read
-    uses: ./.github/workflows/cgwalters-agent.yml
+    uses: ./.github/workflows/ckyrouac-agent.yml
     secrets:
       INFERENCE_RUN_TOKEN: ${{ needs.register.outputs.run-token }}
       TAILNET_KEY: ${{ needs.register.outputs.tailnet-key }}
@@ -758,7 +758,7 @@ jobs:
       actions: read
       id-token: write
     # No secret crosses this boundary.
-    uses: cgwalters-forge/agentic-job/.github/workflows/check.yml@740ff7ff4dcef59dcb0619eb14d0e357c3193f62 # v0.6.15
+    uses: ckyrouac/agentic-job/.github/workflows/check.yml@b643c58cc1663aa94e834616721ccc5deb0d9ffe
     with:
       policy: ${{ toJSON(needs.policy.outputs) }}
       safe-outputs-artifact-id: ${{ needs.agent.outputs.safe-outputs-artifact-id }}
@@ -866,7 +866,7 @@ jobs:
     # Reviews publish only through checked submit, never through the PAT or
     # as an unbound comment when stale, cancelled, noop or opted out.
     if: ${{ always() && inputs.kind != 'review' && !inputs.research-artifact-only && needs.policy.result == 'success' }}
-    uses: cgwalters-forge/agentic-job/.github/workflows/apply.yml@740ff7ff4dcef59dcb0619eb14d0e357c3193f62 # v0.6.15
+    uses: ckyrouac/agentic-job/.github/workflows/apply.yml@b643c58cc1663aa94e834616721ccc5deb0d9ffe
     # The caller's token for applying, under the generic name both workflows
     # declare: only the apply job reads it, in the environment
     # `apply-environment` names. Named, never inherited. No repository

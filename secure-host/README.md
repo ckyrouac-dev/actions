@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@<sha>
         with: {persist-credentials: false}
-      - uses: cgwalters-forge/actions/secure-host@<sha>  # runs as root: pin it
+      - uses: ckyrouac/actions/secure-host@<sha>  # runs as root: pin it
         with: {egress: write-policy}
       - run: make test artifact              # produces the single payload file, artifact; no root
       - id: hash

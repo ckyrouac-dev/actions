@@ -18,7 +18,7 @@ waits for, so a caller from outside these organizations is refused before
 its runner is ever given the job.
 
 ```yaml
-- uses: cgwalters-forge/actions/admit@main
+- uses: ckyrouac/actions/admit@main
 ```
 
 To admit another organization, add its login and id

@@ -7,17 +7,13 @@ use std::process::{Command, Stdio};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
-// What both wrappers call, by immutable commit with its tag as a comment: a
-// release, or, when a caller needs an unreleased fix, a commit of main with
-// the tag of its CI build (`build-DIGEST`), which zizmor's ref-version-mismatch
-// audit resolves. A bump changes this, the six calls, the smoke job's two and
-// the README.
-const PIN: &str = "740ff7ff4dcef59dcb0619eb14d0e357c3193f62 # v0.6.15";
+// All policy/check/apply calls are kept on the same reviewed commit.
+const PIN: &str = "b643c58cc1663aa94e834616721ccc5deb0d9ffe";
 const PROSE_PIN: &str = PIN;
 const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
-const DISPATCH: &str = ".github/workflows/cgwalters-agentic-job.yml";
+const DISPATCH: &str = ".github/workflows/ckyrouac-agentic-job.yml";
 // Both wrappers' agent job, called by local path.
-const AGENT: &str = ".github/workflows/cgwalters-agent.yml";
+const AGENT: &str = ".github/workflows/ckyrouac-agent.yml";
 const SMOKE: &str = ".github/workflows/secure-host.yml";
 const LOCAL_HOST: &str = "./.agentic-job-source/secure-host";
 
@@ -38,7 +34,7 @@ fn host_source(text: &str, name: &str) -> String {
     assert!(
         host == LOCAL_HOST
             || host
-                .strip_prefix("cgwalters-forge/actions/secure-host@")
+                .strip_prefix("ckyrouac/actions/secure-host@")
                 .is_some_and(|sha| sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit())),
         "untrusted or mutable host reference: {host}"
     );
@@ -531,7 +527,7 @@ fn ordinary_review_submit_fails_closed_and_never_enters_pat_apply() {
 fn ordinary_review_privileged_dependencies_are_exclusive_literal_pins() {
     let workflow = yaml(&read(DISPATCH));
     for (job, action) in [("target", "admit"), ("target", "deployment")] {
-        let prefix = format!("cgwalters-forge/actions/{action}@");
+        let prefix = format!("ckyrouac/actions/{action}@");
         let steps: Vec<_> = workflow["jobs"][job]["steps"]
             .as_vec()
             .unwrap()
@@ -577,12 +573,7 @@ fn ordinary_review_privileged_dependencies_are_exclusive_literal_pins() {
                 .unwrap()
                 .strip_prefix(&prefix)
                 .unwrap();
-            if kind == "review" {
-                assert_eq!(reference.len(), 40);
-                assert!(reference.bytes().all(|b| b.is_ascii_hexdigit()));
-            } else {
-                assert_eq!(reference, "main");
-            }
+            assert_eq!(reference, "182baa715131c6683e9f9f0ad22b062fcd32fc09");
         }
     }
     // The tailnet join is privileged for every kind: one pinned step in
@@ -611,7 +602,7 @@ fn ordinary_review_privileged_dependencies_are_exclusive_literal_pins() {
         let reference = joins[0]["uses"]
             .as_str()
             .unwrap()
-            .strip_prefix("cgwalters-forge/actions/tailscale@")
+            .strip_prefix("ckyrouac/actions/tailscale@")
             .unwrap();
         assert_eq!(reference.len(), 40, "{file}");
         assert!(reference.bytes().all(|b| b.is_ascii_hexdigit()), "{file}");
@@ -909,7 +900,7 @@ fn calls_register_then_agent(text: &str) {
     let agent = &jobs["agent"];
     assert_eq!(
         agent["uses"].as_str(),
-        Some("./.github/workflows/cgwalters-agent.yml")
+        Some("./.github/workflows/ckyrouac-agent.yml")
     );
     assert!(
         agent["needs"]
@@ -1096,7 +1087,7 @@ fn register_job(text: &str) {
     includes(
         body,
         &[
-            "EXPECTED_REPOSITORY: cgwalters-forge/agentic-job",
+            "EXPECTED_REPOSITORY: ckyrouac/agentic-job",
             "[[ \"$BINARY\" =~ ^[1-9][0-9]*$ && \"$POLICY\" =~ ^[1-9][0-9]*$ ]] ||",
             "mint: 'true'",
             "artifact-ids: ${{ needs.policy.outputs.binary-artifact-id }},${{ needs.policy.outputs.policy-artifact-id }}",
@@ -1106,32 +1097,12 @@ fn register_job(text: &str) {
 }
 
 #[test]
-fn both_wrappers_retain_release_pins_and_check_proxy_between_join_and_setup() {
-    let (sha, comment) = PIN.split_once(" # ").unwrap();
-    let version = comment.strip_prefix('v').unwrap_or(comment);
-    assert_eq!(sha.len(), 40);
+fn wrappers_keep_one_agentic_job_commit_and_check_proxy_between_join_and_setup() {
+    assert_eq!(PIN.len(), 40);
     assert!(
-        sha.bytes()
+        PIN.bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
     );
-    // vX.Y.Z, or a CI build's tag, build-DIGEST.
-    let build = version.strip_prefix("build-");
-    if let Some(digest) = build {
-        assert_eq!(digest.len(), 64);
-        assert!(
-            digest
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-        );
-    } else {
-        let parts: Vec<_> = version.split('.').collect();
-        assert_eq!(parts.len(), 3);
-        assert!(
-            parts
-                .iter()
-                .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
-        );
-    }
     for file in [DISPATCH, REVIEW] {
         wrapper_release_and_order(&read(file));
     }
@@ -1151,12 +1122,12 @@ fn wrapper_release_and_order(text: &str) {
     let has_prose = text.contains("\n  prose-policy:\n");
     assert_eq!(calls.len(), if has_prose { 6 } else { 3 }, "{file}");
     assert_eq!(
-        text.matches("uses: cgwalters-forge/agentic-job/").count(),
+        text.matches("uses: ckyrouac/agentic-job/").count(),
         if has_prose { 6 } else { 3 },
         "{file}"
     );
     for (index, call) in calls.iter().enumerate() {
-        assert!(call.starts_with("cgwalters-forge/agentic-job/"), "{file}");
+        assert!(call.starts_with("ckyrouac/agentic-job/"), "{file}");
         assert_eq!(
             call.split_once('@').unwrap().1,
             if index < 3 { PIN } else { PROSE_PIN },
@@ -1277,7 +1248,7 @@ fn wrappers_forward_the_configured_write_policy_to_the_host_action() {
             .find(|step| {
                 step["uses"]
                     .as_str()
-                    .is_some_and(|s| s.starts_with("cgwalters-forge/actions/secure-host@"))
+                    .is_some_and(|s| s.starts_with("ckyrouac/actions/secure-host@"))
             })
             .unwrap();
         assert_eq!(
@@ -1436,7 +1407,7 @@ fn smoke_source(text: &str) {
 
 #[test]
 fn separate_immutable_host_pin_retains_wrapper_and_smoke_contracts() {
-    let direct = format!("cgwalters-forge/actions/secure-host@{}", "a".repeat(40));
+    let direct = format!("ckyrouac/actions/secure-host@{}", "a".repeat(40));
     assert!(!PIN.starts_with(&"a".repeat(40)));
     for (file, name) in [(AGENT, "agent"), (SMOKE, "wrapper-runner")] {
         let text = read(file);
@@ -1450,12 +1421,12 @@ fn separate_immutable_host_pin_retains_wrapper_and_smoke_contracts() {
             smoke_source(&fixture);
         }
         for invalid in [
-            "cgwalters-forge/actions/secure-host@main".to_owned(),
-            "cgwalters-forge/actions/secure-host@v0.6.9".to_owned(),
-            format!("cgwalters-forge/actions/secure-host@{}", "a".repeat(39)),
-            format!("cgwalters-forge/actions/secure-host@{}g", "a".repeat(39)),
+            "ckyrouac/actions/secure-host@main".to_owned(),
+            "ckyrouac/actions/secure-host@v0.6.9".to_owned(),
+            format!("ckyrouac/actions/secure-host@{}", "a".repeat(39)),
+            format!("ckyrouac/actions/secure-host@{}g", "a".repeat(39)),
             format!(
-                "cgwalters-forge/actions/secure-host/extra@{}",
+                "ckyrouac/actions/secure-host/extra@{}",
                 "a".repeat(40)
             ),
             format!("other/actions/secure-host@{}", "a".repeat(40)),
@@ -1657,7 +1628,7 @@ fn prose_is_separate_default_off_and_uses_exact_advisory_contract() {
             jobs[name]["uses"]
                 .as_str()
                 .unwrap()
-                .ends_with(PROSE_PIN.split_once(' ').unwrap().0)
+                .ends_with(PROSE_PIN)
         );
         excludes(
             job(&text, name),
@@ -1754,8 +1725,8 @@ fn prose_runner_only_migration_keeps_oidc_and_writes_out_of_agent_job() {
     };
     assert!(index("prepare") < index("runner-setup.py admit"));
     assert!(index("runner-setup.py admit") < index("config --host"));
-    assert!(index("config --host") < index("cgwalters-forge/actions/secure-host"));
-    assert!(index("cgwalters-forge/actions/secure-host") < index("runner-setup.py setup"));
+    assert!(index("config --host") < index("ckyrouac/actions/secure-host"));
+    assert!(index("ckyrouac/actions/secure-host") < index("runner-setup.py setup"));
     assert!(index("runner-setup.py setup") < index("node workflow/prose.mjs"));
     assert_eq!(
         steps[index("node workflow/prose.mjs")]["if"].as_str(),
@@ -1770,7 +1741,7 @@ fn prose_runner_only_migration_keeps_oidc_and_writes_out_of_agent_job() {
     includes(
         job(&review, "prose-agent"),
         &[
-            "uses: ./.github/workflows/cgwalters-agent.yml",
+            "uses: ./.github/workflows/ckyrouac-agent.yml",
             "prose: true",
             "github-reads: true",
             "TAILNET_KEY: ${{ needs.prose-register.outputs.tailnet-key }}",
@@ -1906,7 +1877,7 @@ fn prose_register_preflight_is_the_tested_main_preflight_before_credentials() {
         steps[0]["run"]
             .as_str()
             .unwrap()
-            .contains(PIN.split_once(' ').unwrap().0)
+            .contains(PIN)
     );
     assert_eq!(
         steps[1]["with"]["artifact-ids"].as_str(),

@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
 
-const PRESET: &str = "github>cgwalters-forge/actions//renovate/runners";
+const PRESET: &str = "github>ckyrouac/actions//renovate/runners";
 const FIXTURE: &str = "workflow-templates/runners.yml";
 const TIMEOUT: Duration = Duration::from_secs(5 * 60);
 const MAX_OUTPUT: u64 = 256 * 1024 * 1024;

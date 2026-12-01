@@ -4,7 +4,7 @@ description: >-
   the wrappers to use where neither an input nor a variable sets them.
 outputs:
   agent-config-repo:
-    description: The public repository, OWNER/NAME, of opencode's configuration.
+    description: The public repository, OWNER/NAME, of opencode's or Claude's configuration.
     value: ${{ steps.read.outputs.agent-config-repo }}
   agent-model:
     description: The agent's model, as the inference proxy serves it.
