@@ -203,7 +203,7 @@ fn main_pin(r: &str) -> bool {
 // of its parser; this offline contract keeps every wrapper on that marker.
 #[test]
 fn main_pins_use_the_tested_annotation() {
-    let commit = "182baa715131c6683e9f9f0ad22b062fcd32fc09";
+    let commit = "53695e2c05f4724ae58f4a92e7e6a376e528b92b";
     assert!(main_pin(&format!("{commit} {MAIN_PIN_COMMENT}")));
     assert!(!main_pin(&format!("{commit} # main")));
     for file in [AGENTIC_JOB, REVIEW, AGENT] {
@@ -705,7 +705,7 @@ fn dispatch_wrapper_pins_its_own_actions_to_the_configured_revision() {
     let refs = own_action_refs(&workflow);
     assert_eq!(refs.len(), 5);
     for (action, r) in refs {
-        assert_eq!(r, "182baa715131c6683e9f9f0ad22b062fcd32fc09", "{action}: {r}");
+        assert_eq!(r, "53695e2c05f4724ae58f4a92e7e6a376e528b92b", "{action}: {r}");
     }
 }
 
@@ -1233,7 +1233,7 @@ fn configuration_repository_defaults_to_deployment_json_after_the_input_and_the_
         "AGENT_CONFIG_REPO: ${{ inputs.agent-config-repo || vars.AGENT_CONFIG_REPO || steps.deployment.outputs.agent-config-repo }}"
     )));
     assert!(job(&workflow, "target").contains(
-        "\n      - uses: ckyrouac/actions/deployment@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main\n        id: deployment\n"
+        "\n      - uses: ckyrouac/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main\n        id: deployment\n"
     ));
     let action = read("deployment/action.yml");
     assert!(line_then(

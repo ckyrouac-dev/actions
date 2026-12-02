@@ -93,7 +93,7 @@ jobs:
           python3 -c 'import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb")); print("egress=" + ("write-policy" if c.get("egress", {}).get("write-policy", False) else "off"))' "$RUNNER_TEMP/agentic-job-host.toml" >> "$GITHUB_OUTPUT"
       - name: Prepare the agents and trusted helper
         run: sudo /usr/local/bin/agentic-job sandbox prepare --config "$RUNNER_TEMP/agentic-job-host.toml"
-      - uses: ckyrouac/actions/secure-host@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
+      - uses: ckyrouac/actions/secure-host@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         with:
           config: ${{ runner.temp }}/agentic-job-host.toml
           egress: ${{ steps.host-config.outputs.egress }}

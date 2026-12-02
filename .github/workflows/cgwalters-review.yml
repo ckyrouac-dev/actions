@@ -35,8 +35,8 @@ jobs:
       agent-model: ${{ steps.deployment.outputs.agent-model }}
       agent-config-repo: ${{ steps.deployment.outputs.agent-config-repo }}
     steps:
-      - uses: ckyrouac/actions/admit@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
-      - uses: ckyrouac/actions/deployment@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
+      - uses: ckyrouac/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         id: deployment
 
   policy:
@@ -255,7 +255,7 @@ jobs:
       # organization may already set for an OAuth client of another use.
       - name: Join the tailnet and mint the agent job's key
         id: tailnet
-        uses: ckyrouac/actions/tailscale@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
+        uses: ckyrouac/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         with:
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
@@ -648,7 +648,7 @@ jobs:
         run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Join the tailnet and mint the advisory job's key
         id: tailnet
-        uses: ckyrouac/actions/tailscale@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main
+        uses: ckyrouac/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         with:
           hostname: prose-register-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}

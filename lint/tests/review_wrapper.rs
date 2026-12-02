@@ -1238,7 +1238,7 @@ fn ordinary_review_privileged_dependencies_are_exclusive_literal_pins() {
                 .unwrap()
                 .strip_prefix(&prefix)
                 .unwrap();
-            assert_eq!(reference, "182baa715131c6683e9f9f0ad22b062fcd32fc09");
+            assert_eq!(reference, "53695e2c05f4724ae58f4a92e7e6a376e528b92b");
         }
     }
     // The tailnet join is privileged for every kind: one pinned step in
