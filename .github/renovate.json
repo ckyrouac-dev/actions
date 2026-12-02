@@ -4,7 +4,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/(?:cgwalters-review|ckyrouac-agentic-job|ckyrouac-agent|secure-host)\\.yml$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/(?:ckyrouac-review|ckyrouac-agentic-job|ckyrouac-agent|secure-host)\\.yml$/"],
       "matchStrings": ["uses: ckyrouac/actions/(?:admit|deployment|tailscale|secure-host)@(?<currentDigest>[0-9a-f]{40}) # from main"],
       "currentValueTemplate": "main",
       "depNameTemplate": "review-actions",

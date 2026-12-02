@@ -63,7 +63,7 @@ fn online_self_pins_survive_main_advancing() {
     let mut pins = Vec::new();
     for file in [
         "ckyrouac-agentic-job",
-        "cgwalters-review",
+        "ckyrouac-review",
         "ckyrouac-agent",
         "secure-host",
     ] {

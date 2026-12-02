@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use yaml_rust2::{Yaml, YamlLoader};
 
 const AGENTIC_JOB: &str = ".github/workflows/ckyrouac-agentic-job.yml";
-const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
+const REVIEW: &str = ".github/workflows/ckyrouac-review.yml";
 const REVIEW_CALLER: &str = ".github/workflows/review.yml";
 // Both wrappers' agent job, called by local path.
 const AGENT: &str = ".github/workflows/ckyrouac-agent.yml";
@@ -631,7 +631,7 @@ fn lock_documented_caller_is_this_one_called_at_main() {
     );
 }
 
-// The review gate: a thin caller of this repository's cgwalters-review.yml,
+// The review gate: a thin caller of this repository's ckyrouac-review.yml,
 // with this repository's copies of the bounds and the task, which that
 // workflow reads from the base branch (agentic-job's docs/review.md,
 // "Another repository").
@@ -658,7 +658,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request && startsWith(github.event.comment.body, '/review'))
-    uses: ./.github/workflows/cgwalters-review.yml
+    uses: ./.github/workflows/ckyrouac-review.yml
     permissions:
       contents: read
       issues: read

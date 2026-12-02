@@ -11,7 +11,7 @@ updates:
       interval: daily
     # policy, check and apply must name the same commit (the run refuses
     # calls at differing commits), so a new tag is one pull request for all
-    # three, in both ckyrouac-agentic-job.yml and cgwalters-review.yml.
+    # three, in both ckyrouac-agentic-job.yml and ckyrouac-review.yml.
     groups:
       agentic-job:
         patterns: ["ckyrouac/agentic-job*"]

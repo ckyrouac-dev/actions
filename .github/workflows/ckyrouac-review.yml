@@ -13,7 +13,7 @@
 # They name the release's commit, not its tag, for the reason
 # ckyrouac-agentic-job.yml's header gives.
 # No dispatcher inputs: identity/configuration comes from repository variables.
-name: cgwalters-review
+name: ckyrouac-review
 on:
   workflow_call:
     secrets:

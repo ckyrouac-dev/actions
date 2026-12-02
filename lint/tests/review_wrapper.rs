@@ -10,7 +10,7 @@ use yaml_rust2::{Yaml, YamlLoader};
 // All policy/check/apply calls are kept on the same reviewed commit.
 const PIN: &str = "b643c58cc1663aa94e834616721ccc5deb0d9ffe";
 const PROSE_PIN: &str = PIN;
-const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
+const REVIEW: &str = ".github/workflows/ckyrouac-review.yml";
 const DISPATCH: &str = ".github/workflows/ckyrouac-agentic-job.yml";
 // Both wrappers' agent job, called by local path.
 const AGENT: &str = ".github/workflows/ckyrouac-agent.yml";
