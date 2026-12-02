@@ -10,10 +10,10 @@ use yaml_rust2::{Yaml, YamlLoader};
 // All policy/check/apply calls are kept on the same reviewed commit.
 const PIN: &str = "b643c58cc1663aa94e834616721ccc5deb0d9ffe";
 const PROSE_PIN: &str = PIN;
-const REVIEW: &str = ".github/workflows/ckyrouac-review.yml";
-const DISPATCH: &str = ".github/workflows/ckyrouac-agentic-job.yml";
+const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
+const DISPATCH: &str = ".github/workflows/cgwalters-agentic-job.yml";
 // Both wrappers' agent job, called by local path.
-const AGENT: &str = ".github/workflows/ckyrouac-agent.yml";
+const AGENT: &str = ".github/workflows/cgwalters-agent.yml";
 const SMOKE: &str = ".github/workflows/secure-host.yml";
 const LOCAL_HOST: &str = "./.agentic-job-source/secure-host";
 
@@ -900,7 +900,7 @@ fn calls_register_then_agent(text: &str) {
     let agent = &jobs["agent"];
     assert_eq!(
         agent["uses"].as_str(),
-        Some("./.github/workflows/ckyrouac-agent.yml")
+        Some("./.github/workflows/cgwalters-agent.yml")
     );
     assert!(
         agent["needs"]
@@ -1741,7 +1741,7 @@ fn prose_runner_only_migration_keeps_oidc_and_writes_out_of_agent_job() {
     includes(
         job(&review, "prose-agent"),
         &[
-            "uses: ./.github/workflows/ckyrouac-agent.yml",
+            "uses: ./.github/workflows/cgwalters-agent.yml",
             "prose: true",
             "github-reads: true",
             "TAILNET_KEY: ${{ needs.prose-register.outputs.tailnet-key }}",

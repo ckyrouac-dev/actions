@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A scripted dispatch through the wrappers' agent job, ckyrouac-agent.yml,
+  # A scripted dispatch through the wrappers' agent job, cgwalters-agent.yml,
   # on a fresh VM: prepare, agentic-job's runner-user admission, config
   # --host --prepared, sandbox prepare and the pinned host action, then
   # the setup script and run's own

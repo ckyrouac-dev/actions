@@ -1,4 +1,4 @@
-# ckyrouac-agentic-job: an agent run of ckyrouac/agentic-job with
+# cgwalters-agentic-job: an agent run of ckyrouac/agentic-job with
 # everything that is this deployment's and not the generic project's: the
 # tailnet join, the inference proxy and its audience, the runner, the agent
 # and its model. Every repository of ours calls this one file at main. Any
@@ -10,7 +10,7 @@
 # The policy, check and apply workflows and the prepare, secure-host and run
 # actions are ckyrouac/agentic-job's at a release (its
 # docs/workflow.md, "The pieces, and an agent job of your own"); the
-# register job is this file's and the agent job is ckyrouac-agent.yml,
+# register job is this file's and the agent job is cgwalters-agent.yml,
 # called by local path so at this file's commit, so that the tailnet join
 # can be a step of them. The agent is the runner's user, the only agent
 # user since agentic-job#2989, and its job has no identity token: the
@@ -27,7 +27,7 @@
 # dependabot proposes newer ones as one change.
 #
 # Nesting: the caller, this file, then policy.yml, check.yml, apply.yml,
-# or ckyrouac-agent.yml, none of which calls
+# or cgwalters-agent.yml, none of which calls
 # another workflow: three of the four levels GitHub allows. The secret and
 # the permissions only narrow on the way down.
 #
@@ -47,7 +47,7 @@
 # the union of the jobs here; each job takes only its own part, and only
 # the register job and check's detect job the identity token. `vars` here
 # are the calling repository's.
-name: ckyrouac-agentic-job
+name: cgwalters-agentic-job
 
 on:
   workflow_call:
@@ -305,7 +305,7 @@ jobs:
             // the API, as not every event's payload names the repository.
             const { data: caller } = await github.rest.repos.get(context.repo);
             if (caller.private !== false || caller.visibility !== 'public') {
-              throw new Error('ckyrouac-agentic-job runs only from a public repository');
+              throw new Error('cgwalters-agentic-job runs only from a public repository');
             }
             const profile = process.env.PROFILE;
             // A session is a repository-triage run on one issue (tracker#1505):
@@ -643,7 +643,7 @@ jobs:
     outputs:
       run-token: ${{ steps.register.outputs.run-token }}
       tailnet-key: ${{ steps.tailnet.outputs.key }}
-      # For the agent job's check of the key (ckyrouac-agent.yml).
+      # For the agent job's check of the key (cgwalters-agent.yml).
       tailnet-key-attempt: ${{ github.run_attempt }}
       tailnet-key-minted-at: ${{ steps.minted.outputs.at }}
     steps:
@@ -693,7 +693,7 @@ jobs:
       - name: The key's mint time
         id: minted
         run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
-      # Pinned, as in ckyrouac-agent.yml: main must not change privileged
+      # Pinned, as in cgwalters-agent.yml: main must not change privileged
       # code behind a caller's reviewed wrapper pin. The calling
       # repository's tailnet login, for an organization tailnets.json
       # doesn't list; set, it replaces a listed one's too. Not
@@ -716,7 +716,7 @@ jobs:
           "$JOB_DIR/agentic-job" register --config "$JOB_DIR/config.toml" --output "$GITHUB_OUTPUT"
 
   # The agent, as the runner's user without root, on the caller's runner
-  # (ckyrouac-agent.yml): a call, so that the run token and the tailnet
+  # (cgwalters-agent.yml): a call, so that the run token and the tailnet
   # key are secrets of it, masked in every log of its job. Read only, and
   # nothing more: `run` hands that job's token to the agent for GitHub
   # reads, and no check sees what it was granted.
@@ -728,7 +728,7 @@ jobs:
       issues: read
       pull-requests: read
       actions: read
-    uses: ./.github/workflows/ckyrouac-agent.yml
+    uses: ./.github/workflows/cgwalters-agent.yml
     secrets:
       INFERENCE_RUN_TOKEN: ${{ needs.register.outputs.run-token }}
       TAILNET_KEY: ${{ needs.register.outputs.tailnet-key }}

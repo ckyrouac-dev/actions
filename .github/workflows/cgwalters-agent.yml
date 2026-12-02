@@ -1,5 +1,5 @@
-# The agent job of both wrappers, ckyrouac-agentic-job.yml and
-# ckyrouac-review.yml, which call it by local path, so at their own
+# The agent job of both wrappers, cgwalters-agentic-job.yml and
+# cgwalters-review.yml, which call it by local path, so at their own
 # commit. It is agentic-job's agent.yml (at the release the wrappers pin)
 # with this deployment's tailnet join, in a file of its own for the same
 # reason: the register job's run token and tailnet key arrive as secrets,
@@ -17,7 +17,7 @@
 # repository secret comes here: an inference key or MCP credential would
 # need a second user, which `run` refuses.
 # The independent prose call uses this same runner and single-use join boundary.
-name: ckyrouac-agent
+name: cgwalters-agent
 
 on:
   workflow_call:

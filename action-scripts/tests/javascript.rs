@@ -3,7 +3,7 @@ use std::{collections::BTreeSet, path::Path, process::Command};
 // Existing scripts remain allowed until their pinned Rust replacement ships.
 // New Node entry points would bypass the migration and its delivery checks.
 const ALLOWED: &[&str] = &[
-    ".github/workflows/ckyrouac-agentic-job.test.mjs",
+    ".github/workflows/cgwalters-agentic-job.test.mjs",
     "app-token/remint.mjs",
     "app-token/remint.test.mjs",
     "renovate/dry-run.mjs",

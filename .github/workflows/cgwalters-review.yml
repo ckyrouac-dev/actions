@@ -1,8 +1,8 @@
 # Composed from agentic-job's review.yml and agent.yml, at the commit the three
 # pinned calls name: keep event policy and publication semantics there in sync
 # when updating them. The register job is this file's, as the dispatch
-# wrapper's is that file's; the agent job is ckyrouac-agent.yml, shared with
-# ckyrouac-agentic-job.yml and called by local path, so at this file's commit.
+# wrapper's is that file's; the agent job is cgwalters-agent.yml, shared with
+# cgwalters-agentic-job.yml and called by local path, so at this file's commit.
 # The agent is the runner's user, the only agent user since agentic-job#2989,
 # with no identity token in its job. A comment review queued behind a running
 # one holds its tailnet key, valid for an hour, while it waits: past that its
@@ -11,9 +11,9 @@
 # Optional review-history, failure-class/cost outputs, paced dispatches and
 # approval carry-forward are not adopted by this event-only composition.
 # They name the release's commit, not its tag, for the reason
-# ckyrouac-agentic-job.yml's header gives.
+# cgwalters-agentic-job.yml's header gives.
 # No dispatcher inputs: identity/configuration comes from repository variables.
-name: ckyrouac-review
+name: cgwalters-review
 on:
   workflow_call:
     secrets:
@@ -130,7 +130,7 @@ jobs:
     outputs:
       run-token: ${{ steps.register.outputs.run-token }}
       tailnet-key: ${{ steps.tailnet.outputs.key }}
-      # For the agent job's check of the key (ckyrouac-agent.yml).
+      # For the agent job's check of the key (cgwalters-agent.yml).
       tailnet-key-attempt: ${{ github.run_attempt }}
       tailnet-key-minted-at: ${{ steps.minted.outputs.at }}
     steps:
@@ -180,7 +180,7 @@ jobs:
       - name: The key's mint time
         id: minted
         run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
-      # Pinned, as in ckyrouac-agent.yml: main must not change privileged
+      # Pinned, as in cgwalters-agent.yml: main must not change privileged
       # code behind a caller's reviewed wrapper pin. The calling
       # repository's tailnet login, for an organization tailnets.json
       # doesn't list; set, it replaces a listed one's too. Not
@@ -203,7 +203,7 @@ jobs:
           "$JOB_DIR/agentic-job" register --config "$JOB_DIR/config.toml" --output "$GITHUB_OUTPUT"
 
   # The agent as the runner's user on the caller's AGENT_RUNNER, with the
-  # register job's run token and key as secrets (ckyrouac-agent.yml).
+  # register job's run token and key as secrets (cgwalters-agent.yml).
   agent:
     needs: [policy, register]
     if: ${{ needs.policy.outputs.admitted == 'true' }}
@@ -216,7 +216,7 @@ jobs:
       issues: read
       pull-requests: read
       actions: read
-    uses: ./.github/workflows/ckyrouac-agent.yml
+    uses: ./.github/workflows/cgwalters-agent.yml
     secrets:
       INFERENCE_RUN_TOKEN: ${{ needs.register.outputs.run-token }}
       TAILNET_KEY: ${{ needs.register.outputs.tailnet-key }}
@@ -231,7 +231,7 @@ jobs:
     needs: [policy, agent]
     if: ${{ !cancelled() && needs.policy.result == 'success' && needs.agent.outputs.safe-outputs-artifact-id != '' }}
     # check.yml's detect job asks for it; only that job takes it (see
-    # ckyrouac-agentic-job.yml). `actions: read` is for the digest check.
+    # cgwalters-agentic-job.yml). `actions: read` is for the digest check.
     permissions:
       contents: read
       actions: read
@@ -469,7 +469,7 @@ jobs:
     concurrency:
       group: prose-pull-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
-    uses: ./.github/workflows/ckyrouac-agent.yml
+    uses: ./.github/workflows/cgwalters-agent.yml
     permissions:
       contents: read
       issues: read
