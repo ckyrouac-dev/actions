@@ -11,9 +11,8 @@ in their corresponding directories; the agent deployment is described below.
 the dispatch wrapper for [`ckyrouac/agentic-job`](https://github.com/ckyrouac/agentic-job),
 pinned at `b643c58cc1663aa94e834616721ccc5deb0d9ffe`. Its shared runner job is
 [`ckyrouac-agent.yml`](.github/workflows/ckyrouac-agent.yml). The event-review
-wrapper remains [`cgwalters-review.yml`](.github/workflows/cgwalters-review.yml)
-for compatibility with this repository's local review caller; it uses the same
-deployment and runner boundaries.
+wrapper is [`ckyrouac-review.yml`](.github/workflows/ckyrouac-review.yml); it
+uses the same deployment and runner boundaries.
 
 Defaults are Claude (`claude-opus-5-5`), 500 AIC, and at most 400 requests.
 The agent configuration repository is `ckyrouac/agenthome`; use
@@ -56,6 +55,13 @@ jobs:
 Provide the caller-owned bounds and runner configuration files documented in
 the workflow inputs. Set the repository variable `APPLY_ENVIRONMENT` (or pass
 the input) to the environment protecting the safe-output apply token.
+
+### Retry recovery
+
+Re-run **all jobs** after a failed or delayed agent run so policy and the
+trusted register job issue a fresh single-use tailnet key. Do not rerun only
+the agent job: GitHub can reuse the previous attempt's key, which is spent by
+the join or expires after one hour while waiting for a runner or review slot.
 
 ## Lock new items
 

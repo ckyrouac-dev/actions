@@ -1,5 +1,5 @@
 # The agent job of both wrappers, ckyrouac-agentic-job.yml and
-# cgwalters-review.yml, which call it by local path, so at their own
+# ckyrouac-review.yml, which call it by local path, so at their own
 # commit. It is agentic-job's agent.yml (at the release the wrappers pin)
 # with this deployment's tailnet join, in a file of its own for the same
 # reason: the register job's run token and tailnet key arrive as secrets,
