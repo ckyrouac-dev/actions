@@ -62,9 +62,9 @@ fn online_self_pins_survive_main_advancing() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let mut pins = Vec::new();
     for file in [
-        "ckyrouac-agentic-job",
-        "ckyrouac-review",
-        "ckyrouac-agent",
+        "cgwalters-agentic-job",
+        "cgwalters-review",
+        "cgwalters-agent",
         "secure-host",
     ] {
         let text =

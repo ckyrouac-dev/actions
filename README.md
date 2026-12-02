@@ -7,11 +7,11 @@ in their corresponding directories; the agent deployment is described below.
 
 ## Agent deployment
 
-[`ckyrouac-agentic-job.yml`](.github/workflows/ckyrouac-agentic-job.yml) is
+[`cgwalters-agentic-job.yml`](.github/workflows/cgwalters-agentic-job.yml) is
 the dispatch wrapper for [`ckyrouac/agentic-job`](https://github.com/ckyrouac/agentic-job),
 pinned at `b643c58cc1663aa94e834616721ccc5deb0d9ffe`. Its shared runner job is
-[`ckyrouac-agent.yml`](.github/workflows/ckyrouac-agent.yml). The event-review
-wrapper is [`ckyrouac-review.yml`](.github/workflows/ckyrouac-review.yml); it
+[`cgwalters-agent.yml`](.github/workflows/cgwalters-agent.yml). The event-review
+wrapper is [`cgwalters-review.yml`](.github/workflows/cgwalters-review.yml); it
 uses the same deployment and runner boundaries.
 
 Defaults are Claude (`claude-opus-5-5`), 500 AIC, and at most 400 requests.
@@ -37,7 +37,7 @@ Call the dispatch wrapper from a workflow in a public repository:
 ```yaml
 jobs:
   run:
-    uses: ckyrouac/actions/.github/workflows/ckyrouac-agentic-job.yml@main
+    uses: ckyrouac/actions/.github/workflows/cgwalters-agentic-job.yml@main
     permissions:
       contents: read
       issues: write

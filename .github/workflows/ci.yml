@@ -77,7 +77,7 @@ jobs:
         run: node --test tailscale/*.test.mjs
       - name: app-token unit tests
         run: node --test app-token/*.test.mjs
-      - name: ckyrouac-agentic-job unit tests
+      - name: cgwalters-agentic-job unit tests
         run: node --test .github/workflows/*.test.mjs workflow/*.test.mjs
       # tailscale without a tailnet: with no id-token permission the login
       # fails after tailscaled started (and after the job user reached its

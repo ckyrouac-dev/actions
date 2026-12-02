@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 // Non-JavaScript wrapper tests live in lint/tests/{wrappers,register_preflight}.rs.
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const workflow = readFileSync(new URL('./ckyrouac-agentic-job.yml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('./cgwalters-agentic-job.yml', import.meta.url), 'utf8');
 
 // Renovate's matchStrings are JavaScript regular expressions, so this one
 // runs them here rather than in lint/tests/wrappers.rs.
@@ -16,9 +16,9 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   assert.equal(config.customManagers.length, 1);
   const manager = config.customManagers[0];
   assert.equal(manager.customType, 'regex');
-  assert.deepEqual(manager.managerFilePatterns, ['/^\\.github/workflows/(?:ckyrouac-review|ckyrouac-agentic-job|ckyrouac-agent|secure-host)\\.yml$/']);
+  assert.deepEqual(manager.managerFilePatterns, ['/^\\.github/workflows/(?:cgwalters-review|cgwalters-agentic-job|cgwalters-agent|secure-host)\\.yml$/']);
   const eligible = new RegExp(manager.managerFilePatterns[0].slice(1, -1));
-  for (const file of ['ckyrouac-review', 'ckyrouac-agentic-job', 'ckyrouac-agent', 'secure-host']) {
+  for (const file of ['cgwalters-review', 'cgwalters-agentic-job', 'cgwalters-agent', 'secure-host']) {
     assert.ok(eligible.test(`.github/workflows/${file}.yml`));
   }
   assert.ok(!eligible.test('.github/workflows/review.yml'));
@@ -26,13 +26,13 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   assert.equal(manager.packageNameTemplate, 'https://github.com/ckyrouac/actions');
   assert.equal(manager.currentValueTemplate, 'main');
   const pattern = new RegExp(manager.matchStrings[0], 'g');
-  const wrapper = read('./ckyrouac-review.yml');
+  const wrapper = read('./cgwalters-review.yml');
   const pins = [...wrapper.matchAll(pattern)];
   assert.equal(pins.length, 4);
   for (const pin of pins) assert.match(pin.groups.currentDigest, /^[0-9a-f]{40}$/);
   // Exercise successive digest-only updates, including after main advances
   // again: preserve paths and the prose marker, never generate `# main`.
-  for (const file of ['./ckyrouac-review.yml', './ckyrouac-agentic-job.yml', './ckyrouac-agent.yml', './secure-host.yml']) {
+  for (const file of ['./cgwalters-review.yml', './cgwalters-agentic-job.yml', './cgwalters-agent.yml', './secure-host.yml']) {
     const original = read(file);
     const count = [...original.matchAll(pattern)].length;
     let updated = original;
@@ -45,7 +45,7 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   }
   // admit and deployment for the dispatch wrapper's review path, and each
   // wrapper's register job's tailnet join; the shared agent job's join.
-  for (const [file, count] of [['./ckyrouac-agentic-job.yml', 5], ['./ckyrouac-agent.yml', 2]]) {
+  for (const [file, count] of [['./cgwalters-agentic-job.yml', 5], ['./cgwalters-agent.yml', 2]]) {
     assert.equal([...read(file).matchAll(pattern)].length, count, file);
   }
   assert.equal([...read('./secure-host.yml').matchAll(pattern)].length, 1);
@@ -303,7 +303,7 @@ test('deployment defaults select Claude and its public configuration repository'
   assert.equal(outputs['agent-config-repo'], 'ckyrouac/agenthome');
   assert.equal(outputs['agent-config-path'], 'p');
   assert.match(workflow, /\n {10}AGENT: \$\{\{ inputs\.agent \|\| vars\.AGENT \|\| 'claude' \}\}\n/);
-  assert.match(read('./ckyrouac-review.yml'), /agent: \$\{\{ vars\.AGENT \|\| 'claude' \}\}/);
+  assert.match(read('./cgwalters-review.yml'), /agent: \$\{\{ vars\.AGENT \|\| 'claude' \}\}/);
 });
 
 test('max-requests outside 1 to 1000 fails the run', async () => {

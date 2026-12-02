@@ -2,7 +2,7 @@
 //! and the few steps of theirs that are shell, run through bash. The tests
 //! that execute the target job's github-script step or Renovate's regular
 //! expressions stay in
-//! ckyrouac-agentic-job.test.mjs.
+//! cgwalters-agentic-job.test.mjs.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -12,11 +12,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use yaml_rust2::{Yaml, YamlLoader};
 
-const AGENTIC_JOB: &str = ".github/workflows/ckyrouac-agentic-job.yml";
-const REVIEW: &str = ".github/workflows/ckyrouac-review.yml";
+const AGENTIC_JOB: &str = ".github/workflows/cgwalters-agentic-job.yml";
+const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
 const REVIEW_CALLER: &str = ".github/workflows/review.yml";
 // Both wrappers' agent job, called by local path.
-const AGENT: &str = ".github/workflows/ckyrouac-agent.yml";
+const AGENT: &str = ".github/workflows/cgwalters-agent.yml";
 
 // Keep refused legacy inputs declared so callers get an actionable target
 // error, but never forward a provider credential or session listener to the
@@ -295,7 +295,7 @@ fn dispatched_review_keeps_base_policy_and_credential_free_head_access() {
     let agent_job = job(&workflow, "agent");
     for required in [
         line(6, "github-reads: ${{ inputs.kind != 'review' }}"),
-        line(4, "uses: ./.github/workflows/ckyrouac-agent.yml"),
+        line(4, "uses: ./.github/workflows/cgwalters-agent.yml"),
     ] {
         assert!(
             agent_job.contains(&required),
@@ -631,7 +631,7 @@ fn lock_documented_caller_is_this_one_called_at_main() {
     );
 }
 
-// The review gate: a thin caller of this repository's ckyrouac-review.yml,
+// The review gate: a thin caller of this repository's cgwalters-review.yml,
 // with this repository's copies of the bounds and the task, which that
 // workflow reads from the base branch (agentic-job's docs/review.md,
 // "Another repository").
@@ -658,7 +658,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request && startsWith(github.event.comment.body, '/review'))
-    uses: ./.github/workflows/ckyrouac-review.yml
+    uses: ./.github/workflows/cgwalters-review.yml
     permissions:
       contents: read
       issues: read
