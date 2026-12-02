@@ -11,7 +11,7 @@ job can read it but not change it. It is what the compiler emits for a
 before the job enters its sandbox.
 
 ```yaml
-- uses: cgwalters-forge/actions/sandbox-share@main
+- uses: ckyrouac/actions/sandbox-share@main
   with:
     name: config
     path: ci/config.toml

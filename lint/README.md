@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: cgwalters-forge/actions/lint@main
+      - uses: ckyrouac/actions/lint@main
 ```
 
 It checks the repository checked out at the workspace root and needs

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use yaml_rust2::YamlLoader;
+use yaml_rust2::{Yaml, YamlLoader};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -103,6 +103,10 @@ fn owners_are_positive_safe_integer_ids_and_only_exact_listed_ids_are_admitted()
     let owners = YamlLoader::load_from_str(&text).unwrap().remove(0);
     let owners = owners.as_hash().unwrap();
     assert!(!owners.is_empty());
+    assert_eq!(
+        owners[&Yaml::String("ckyrouac".to_owned())].as_i64(),
+        Some(2_886_111)
+    );
     for (login, id) in owners {
         let id = id.as_i64().unwrap();
         assert!(id > 0 && id <= 9_007_199_254_740_991, "{login:?}");
@@ -149,7 +153,7 @@ fn deployment_defaults_and_outputs() {
     for (text, expected) in [
         (
             ours.as_str(),
-            "agent-config-repo=cgwalters-forge/agenthome\nagent-model=praxis/gpt-6.2-sol\n",
+            "agent-config-repo=ckyrouac/agenthome\nagent-model=claude-opus-5-5\n",
         ),
         (
             r#"{"agent-config-repo":"example/home","agent-model":"devstral-small-latest"}"#,

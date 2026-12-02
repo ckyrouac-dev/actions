@@ -21,6 +21,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2 # v2.90.0
+        with:
+          tool: just@1.58.0
       - uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
         with:
           globs: "**/*.md"
@@ -31,8 +34,8 @@ jobs:
           fail: true
       # The shared workflow check, called as other repositories call it.
       - uses: ./lint
-      # just is on the path from the lint action; the tests run whether or
-      # not its check passed.
+      # Install just at job scope: PATH changes inside a composite action do
+      # not persist to the following caller steps.
       - name: lint unit tests
         if: ${{ !cancelled() }}
         run: just test-lint
