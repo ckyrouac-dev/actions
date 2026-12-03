@@ -17,6 +17,7 @@ const REVIEW: &str = ".github/workflows/cgwalters-review.yml";
 const REVIEW_CALLER: &str = ".github/workflows/review.yml";
 // Both wrappers' agent job, called by local path.
 const AGENT: &str = ".github/workflows/cgwalters-agent.yml";
+const SMOKE: &str = ".github/workflows/secure-host.yml";
 
 // Keep refused legacy inputs declared so callers get an actionable target
 // error, but never forward a provider credential or session listener to the
@@ -202,7 +203,7 @@ fn main_pin(r: &str) -> bool {
 // of its parser; this offline contract keeps every wrapper on that marker.
 #[test]
 fn main_pins_use_the_tested_annotation() {
-    let commit = "182baa715131c6683e9f9f0ad22b062fcd32fc09";
+    let commit = "53695e2c05f4724ae58f4a92e7e6a376e528b92b";
     assert!(main_pin(&format!("{commit} {MAIN_PIN_COMMENT}")));
     assert!(!main_pin(&format!("{commit} # main")));
     for file in [AGENTIC_JOB, REVIEW, AGENT] {
@@ -704,7 +705,7 @@ fn dispatch_wrapper_pins_its_own_actions_to_the_configured_revision() {
     let refs = own_action_refs(&workflow);
     assert_eq!(refs.len(), 5);
     for (action, r) in refs {
-        assert_eq!(r, "182baa715131c6683e9f9f0ad22b062fcd32fc09", "{action}: {r}");
+        assert_eq!(r, "53695e2c05f4724ae58f4a92e7e6a376e528b92b", "{action}: {r}");
     }
 }
 
@@ -732,6 +733,67 @@ fn both_wrappers_grant_check_exactly_what_its_jobs_ask_for() {
         assert!(granted, "{file}");
         assert!(!check.contains("secrets"), "{file}");
     }
+}
+
+// From v0.6.20 check.yml refuses a replacement series whose push request has
+// an open checkpoint its last commit lacks, unless `agent-exit` says the run
+// stopped at a limit (3 or 124): without it a fix run stopped there loses
+// its checked recovery artifact.
+// Every check call takes the exit of the job whose proposals it checks.
+#[test]
+fn every_check_call_gets_the_agent_exit_so_a_stopped_fix_run_can_recover() {
+    let agent = yaml(&read(AGENT));
+    assert_eq!(
+        agent["on"]["workflow_call"]["outputs"]["exit"]["value"].as_str(),
+        Some("${{ jobs.agent.outputs.exit }}")
+    );
+    assert!(agent["jobs"]["agent"]["outputs"]["exit"].as_str().is_some());
+    let mut calls = 0;
+    for file in [AGENTIC_JOB, REVIEW, SMOKE] {
+        let workflow = yaml(&read(file));
+        let jobs = workflow["jobs"].as_hash().unwrap();
+        for (name, check) in jobs {
+            let name = name.as_str().unwrap();
+            if !check["uses"]
+                .as_str()
+                .is_some_and(|uses| uses.contains("/check.yml@"))
+            {
+                continue;
+            }
+            calls += 1;
+            let producer = check["with"]["safe-outputs-artifact-id"]
+                .as_str()
+                .and_then(|v| v.strip_prefix("${{ needs."))
+                .and_then(|v| v.strip_suffix(".outputs.safe-outputs-artifact-id }}"))
+                .unwrap_or_else(|| panic!("{file} {name}: proposals not from a needed job"));
+            assert_eq!(
+                check["with"]["agent-exit"].as_str(),
+                Some(format!("${{{{ needs.{producer}.outputs.exit }}}}").as_str()),
+                "{file} {name}"
+            );
+            let needs = match &check["needs"] {
+                Yaml::String(one) => vec![one.as_str()],
+                many => many
+                    .as_vec()
+                    .unwrap()
+                    .iter()
+                    .filter_map(Yaml::as_str)
+                    .collect(),
+            };
+            assert!(needs.contains(&producer), "{file} {name}: needs {producer}");
+            let producer = &workflow["jobs"][producer];
+            assert!(
+                producer["uses"].as_str() == Some("./.github/workflows/cgwalters-agent.yml")
+                    || producer["outputs"]["exit"].as_str().is_some(),
+                "{file} {name}: the agent job exposes no exit"
+            );
+        }
+    }
+    assert_eq!(calls, 4);
+}
+
+fn yaml(text: &str) -> Yaml {
+    YamlLoader::load_from_str(text).unwrap().remove(0)
 }
 
 /// Each (scope, level) of every `permissions:` block at indent 4.
@@ -860,9 +922,10 @@ fn composed_review_links_its_pinned_helper_to_the_agent_job() {
     assert!(submit.contains(&line(10, "AGENT_JOB: ${{ needs.agent.outputs.job }}")));
 }
 
-// The bounds, comments aside: comment-only outputs for this repository's
-// main, automatic events for any role (the shared workflow's `if:` narrows
-// them to owner, members and collaborators), `/review` only from writers.
+// The bounds, comments aside: the verdict comment and its inline findings
+// for this repository's main, automatic events for any role (the shared
+// workflow's `if:` narrows them to owner, members and collaborators),
+// `/review` only from writers.
 fn bounds(name: &str) -> String {
     read(&format!("workflow/{name}.toml"))
         .split('\n')
@@ -876,12 +939,13 @@ fn common(repos: &str) -> String {
         r#"hosts = ["github.com"]
 repos = {repos}
 bases = ["main"]
-max_outputs = 1
+max_outputs = 11
 max_patch_bytes = 1024
 max_patch_files = 1
 [github.outputs]
 add_comment = {{ max = 1 }}
 noop = {{ max = 1 }}
+create_pull_request_review_comment = {{ max = 10 }}
 [github.trigger]"#
     )
 }
@@ -901,7 +965,7 @@ fn one_repository(repos: &str) -> bool {
 }
 
 #[test]
-fn review_bounds_admit_one_comment_on_this_repository_only() {
+fn review_bounds_admit_one_review_on_this_repository_only() {
     let review = bounds("review");
     let command = bounds("review-command");
     let repos = review
@@ -934,46 +998,38 @@ commands = ["/review"]"#,
     );
 }
 
-// agentic-job's own task at the called tag, not agent-board's: that one says
-// no person approves after the review, but whether one does here is the
-// owner's merge policy (.github/agentic-job/merge.toml, `person` without
-// it), which the run appends to the task.
+// Both code review paths use the same pin from reviewed wrapper code, and
+// keep the caller's workflow/review.md so an unmigrated full task still
+// renders after the shared one.
 #[test]
-fn review_task_treats_the_head_as_hostile_and_defers_to_the_merge_policy() {
-    let task = read("workflow/review.md");
-    for contract in [
-        "hostile",
-        "Do not modify code",
-        "exact admitted head SHA",
-        "VERDICT: APPROVE",
-        "VERDICT: CHANGES",
-        "stated under \"Merge policy\"",
-        "Your output is only a comment",
+fn code_reviews_share_a_pinned_task() {
+    const SHARED: &str = "cgwalters-forge/tracker@b56f9b0bf873ef671411aed3a0ae94a9178b1a2d";
+    const TASK: &str = "workflow/review.md";
+    for (wrapper, shared) in [
+        (REVIEW, SHARED.to_string()),
+        (
+            AGENTIC_JOB,
+            // Policy refuses a shared task for a draft classifier.
+            format!(
+                "${{{{ inputs.kind == 'review' && !inputs.review-draft-classifier && '{SHARED}' || '' }}}}"
+            ),
+        ),
     ] {
-        assert!(task.contains(contract), "{contract}");
+        let workflow = YamlLoader::load_from_str(&read(wrapper)).unwrap().remove(0);
+        let inputs = &workflow["jobs"]["policy"]["with"];
+        assert_eq!(
+            inputs["review-shared-task"].as_str(),
+            Some(shared.as_str()),
+            "{wrapper}"
+        );
+        assert_eq!(inputs["review-task"].as_str(), Some(TASK), "{wrapper}");
+        if wrapper == REVIEW {
+            let prose = &workflow["jobs"]["prose-policy"]["with"];
+            assert!(prose["review-shared-task"].is_badvalue());
+            assert_eq!(prose["review-task"].as_str(), Some("workflow/prose.md"));
+        }
     }
-    for claim in [
-        "no person approves after you",
-        "the merge gate for every change here",
-    ] {
-        assert!(!task.contains(claim), "{claim}");
-    }
-}
-
-#[test]
-fn review_task_requires_project_visibility_before_claiming_missing_membership() {
-    let task = read("workflow/review.md");
-    let task = task.split_whitespace().collect::<Vec<_>>().join(" ");
-    for contract in [
-        "An empty `gh issue view --json projectItems` result is not proof",
-        "same token can read the exact target Project",
-        "complete membership query",
-        "membership could not be verified",
-        "Do not turn that uncertainty into a missing-membership finding or blocker",
-        "Do not request broader credentials",
-    ] {
-        assert!(task.contains(contract), "{contract}");
-    }
+    assert!(read(TASK).contains("## Merge policy"));
 }
 
 // Policy, check and apply share one agentic-job commit. The deployment's
@@ -1177,7 +1233,7 @@ fn configuration_repository_defaults_to_deployment_json_after_the_input_and_the_
         "AGENT_CONFIG_REPO: ${{ inputs.agent-config-repo || vars.AGENT_CONFIG_REPO || steps.deployment.outputs.agent-config-repo }}"
     )));
     assert!(job(&workflow, "target").contains(
-        "\n      - uses: ckyrouac/actions/deployment@182baa715131c6683e9f9f0ad22b062fcd32fc09 # from main\n        id: deployment\n"
+        "\n      - uses: ckyrouac/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main\n        id: deployment\n"
     ));
     let action = read("deployment/action.yml");
     assert!(line_then(
@@ -1318,7 +1374,11 @@ fn safe_output_contract_keeps_caller_bounds_counts_and_apply_token() {
     )));
     let review = read(REVIEW);
     let review_policy = job(&review, "policy");
-    assert!(review_policy.contains(&line(6, "max-outputs: '1'")));
+    assert!(review_policy.contains(&line(
+        6,
+        "outputs: add_comment,noop,create_pull_request_review_comment"
+    )));
+    assert!(review_policy.contains(&line(6, "max-outputs: '11'")));
     assert!(review_policy.contains(&line(
         6,
         "allow: ${{ github.event_name == 'issue_comment' && 'workflow/review-command.toml' || 'workflow/review.toml' }}"
@@ -1330,7 +1390,11 @@ fn safe_output_contract_keeps_caller_bounds_counts_and_apply_token() {
             "SAFE_OUTPUTS_PAT: ${{ secrets.SAFE_OUTPUTS_PAT }}"
         )));
         assert!(apply.contains(&line(6, "policy: ${{ toJSON(needs.policy.outputs) }}")));
-        assert!(apply.contains(&line(6, "check: ${{ toJSON(needs.check) }}")));
+        if workflow == &dispatch {
+            assert!(apply.contains("&& toJSON(needs.check) ||"));
+        } else {
+            assert!(apply.contains(&line(6, "check: ${{ toJSON(needs.check) }}")));
+        }
         for name in ["register", "agent", "check"] {
             assert!(!job(workflow, name).contains("SAFE_OUTPUTS_PAT"), "{name}");
         }
@@ -1343,7 +1407,7 @@ fn safe_output_contract_keeps_caller_bounds_counts_and_apply_token() {
 fn agent_joins_the_tailnet_with_the_register_jobs_key() {
     let agent = job(&read(AGENT), "agent");
     assert!(agent.contains(
-        "\n      - name: Join the tailnet\n        uses: ckyrouac/actions/tailscale@"
+        "\n      - name: Join the tailnet\n        id: tailnet\n        uses: ckyrouac/actions/tailscale@"
     ));
     assert!(agent.contains(&line(10, "authkey: ${{ secrets.TAILNET_KEY }}")));
     for file in [AGENTIC_JOB, REVIEW] {

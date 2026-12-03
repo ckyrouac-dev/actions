@@ -9,7 +9,7 @@ in their corresponding directories; the agent deployment is described below.
 
 [`cgwalters-agentic-job.yml`](.github/workflows/cgwalters-agentic-job.yml) is
 the dispatch wrapper for [`ckyrouac/agentic-job`](https://github.com/ckyrouac/agentic-job),
-pinned at `b643c58cc1663aa94e834616721ccc5deb0d9ffe`. Its shared runner job is
+pinned at `aa0bee2eaa483184f70bb26386b998805d359aec`. Its shared runner job is
 [`cgwalters-agent.yml`](.github/workflows/cgwalters-agent.yml). The event-review
 wrapper is [`cgwalters-review.yml`](.github/workflows/cgwalters-review.yml); it
 uses the same deployment and runner boundaries.
