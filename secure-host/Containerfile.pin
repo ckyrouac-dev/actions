@@ -1,1 +1,1 @@
-FROM ghcr.io/ckyrouac/secure-host:v0.6.16@sha256:f0da375d69800befddc79bbcd4722555022ed23427607c2297b933dccfdb28d2
+FROM ghcr.io/ckyrouac-dev/secure-host:v0.6.21@sha256:a349d8f792476ecb9ea839b72a270fa3e76547a7cb63b4271b6d67e06a5bbcf9
