@@ -14,17 +14,17 @@ updates:
     # three, in both cgwalters-agentic-job.yml and cgwalters-review.yml.
     groups:
       agentic-job:
-        patterns: ["ckyrouac/agentic-job*"]
+        patterns: ["ckyrouac-dev/agentic-job*"]
     # These have no release tags; Renovate's git-refs manager tracks main.
     ignore:
-      - dependency-name: "ckyrouac/actions*"
+      - dependency-name: "ckyrouac-dev/actions*"
     # A release that turns out to be compromised is usually pulled within
     # days; checking daily but taking only week-old versions avoids pinning
     # one in the meantime. agentic-job is our own and was followed at main
     # until its first release, so it is not held back.
     cooldown:
       default-days: 7
-      exclude: ["ckyrouac/agentic-job*"]
+      exclude: ["ckyrouac-dev/agentic-job*"]
   # secure-host/Containerfile.pin, the image the action runs: Dependabot
   # moves its tag and digest together. The image is agentic-job's release,
   # our own, so it is not held back either.

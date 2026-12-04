@@ -17,7 +17,7 @@ and a connection made meanwhile survives that, so join before any other
 user's processes start.
 
 ```yaml
-- uses: ckyrouac/actions/tailscale@main
+- uses: ckyrouac-dev/actions/tailscale@main
   id: tailnet
   with:
     hostname: cgwalters-devspace-${{ github.run_id }}
@@ -91,7 +91,7 @@ jobs:
     outputs:
       key: ${{ steps.tailnet.outputs.key }}
     steps:
-      - uses: ckyrouac/actions/tailscale@main
+      - uses: ckyrouac-dev/actions/tailscale@main
         id: tailnet
         with:
           mint: 'true'
@@ -101,7 +101,7 @@ jobs:
     secrets:
       TAILNET_KEY: ${{ needs.register.outputs.key }}
 # and in agent.yml's job, before anything untrusted runs:
-#     - uses: ckyrouac/actions/tailscale@main
+#     - uses: ckyrouac-dev/actions/tailscale@main
 #       with:
 #         authkey: ${{ secrets.TAILNET_KEY }}
 ```

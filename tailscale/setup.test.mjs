@@ -22,8 +22,8 @@ test('known organizations supply join settings and proxy', () => {
   }
 });
 
-test('ckyrouac tailnet uses its federated identity and self-hosted Praxis broker', () => {
-  const result = settings('ckyrouac');
+test('ckyrouac-dev tailnet uses its federated identity and self-hosted Praxis broker', () => {
+  const result = settings('ckyrouac-dev');
   assert.equal(result['oauth-client-id'], 'T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL');
   assert.equal(result.audience, 'api.tailscale.com/T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL');
   assert.equal(result.tags, 'tag:gh-runner');
@@ -88,7 +88,7 @@ test('the setup subprocess appends outputs and rejects injection before writing'
   try {
     for (const scenario of [
       { owner: 'bootc-dev', overrides: {}, status: 0 },
-      { owner: 'ckyrouac', overrides: {
+      { owner: 'ckyrouac-dev', overrides: {
         OAUTH_CLIENT_ID: 'custom', AUDIENCE: 'custom-audience',
         TAGS: 'tag:custom', PROXY: 'http://example.test',
       }, status: 0 },

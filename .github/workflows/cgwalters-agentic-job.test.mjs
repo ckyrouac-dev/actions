@@ -23,7 +23,7 @@ test('Renovate tracks the wrappers\' own-action pins from main without automerge
   }
   assert.ok(!eligible.test('.github/workflows/review.yml'));
   assert.equal(manager.datasourceTemplate, 'git-refs');
-  assert.equal(manager.packageNameTemplate, 'https://github.com/ckyrouac/actions');
+  assert.equal(manager.packageNameTemplate, 'https://github.com/ckyrouac-dev/actions');
   assert.equal(manager.currentValueTemplate, 'main');
   const pattern = new RegExp(manager.matchStrings[0], 'g');
   const wrapper = read('./cgwalters-review.yml');
@@ -386,13 +386,13 @@ test('max-requests defaults to 400 and passes through for a real agent', async (
 test('deployment defaults select Claude and its public configuration repository', async () => {
   const deployment = JSON.parse(read('../../deployment/deployment.json'));
   assert.deepEqual(deployment, {
-    'agent-config-repo': 'ckyrouac/agenthome',
+    'agent-config-repo': 'ckyrouac-dev/agenthome',
     'agent-model': 'claude-opus-5-5',
   });
   const outputs = await target({ AGENT: 'claude', AGENT_CONFIG_REPO: deployment['agent-config-repo'] });
   assert.equal(outputs.agent, 'claude');
   assert.equal(outputs['model'], 'p/m');
-  assert.equal(outputs['agent-config-repo'], 'ckyrouac/agenthome');
+  assert.equal(outputs['agent-config-repo'], 'ckyrouac-dev/agenthome');
   assert.equal(outputs['agent-config-path'], 'p');
   assert.match(workflow, /\n {10}AGENT: \$\{\{ inputs\.agent \|\| vars\.AGENT \|\| 'claude' \}\}\n/);
   assert.match(read('./cgwalters-review.yml'), /agent: \$\{\{ vars\.AGENT \|\| 'claude' \}\}/);

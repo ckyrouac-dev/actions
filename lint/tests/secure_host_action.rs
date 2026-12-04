@@ -275,8 +275,8 @@ fn checked_in_pin_and_signer_are_valid_and_written_as_outputs() {
         concat!(
             "image=ghcr.io/ckyrouac/secure-host@sha256:",
             "f0da375d69800befddc79bbcd4722555022ed23427607c2297b933dccfdb28d2\n",
-            "repository=ckyrouac/agentic-job\n",
-            "cert-identity=https://github.com/ckyrouac/agentic-job/",
+            "repository=ckyrouac-dev/agentic-job\n",
+            "cert-identity=https://github.com/ckyrouac-dev/agentic-job/",
             ".github/workflows/release.yml@refs/heads/main\n",
             "source-ref=refs/heads/main\n"
         )

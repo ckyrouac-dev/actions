@@ -35,8 +35,8 @@ jobs:
       agent-model: ${{ steps.deployment.outputs.agent-model }}
       agent-config-repo: ${{ steps.deployment.outputs.agent-config-repo }}
     steps:
-      - uses: ckyrouac/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
-      - uses: ckyrouac/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         id: deployment
 
   policy:
@@ -55,7 +55,7 @@ jobs:
           (github.event.pull_request.user.type == 'Bot' && startsWith(vars.REVIEW_BOT_IDS, '[') &&
             contains(fromJSON(vars.REVIEW_BOT_IDS || '[]'), github.event.pull_request.user.id)))) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/review')))
-    uses: ckyrouac/agentic-job/.github/workflows/policy.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/policy.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     permissions:
       actions: read
       contents: read
@@ -150,7 +150,7 @@ jobs:
         env:
           SOURCE_REPOSITORY: ${{ needs.policy.outputs.source-repository }}
           SOURCE_SHA: ${{ needs.policy.outputs.source-sha }}
-          EXPECTED_REPOSITORY: ckyrouac/agentic-job
+          EXPECTED_REPOSITORY: ckyrouac-dev/agentic-job
           BINARY: ${{ needs.policy.outputs.binary-artifact-id }}
           POLICY: ${{ needs.policy.outputs.policy-artifact-id }}
         run: |
@@ -255,7 +255,7 @@ jobs:
       # organization may already set for an OAuth client of another use.
       - name: Join the tailnet and mint the agent job's key
         id: tailnet
-        uses: ckyrouac/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+        uses: ckyrouac-dev/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         with:
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
@@ -374,7 +374,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: ckyrouac/agentic-job/.github/workflows/check.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/check.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     with:
       policy: ${{ toJSON(needs.policy.outputs) }}
       safe-outputs-artifact-id: ${{ needs.agent.outputs.safe-outputs-artifact-id }}
@@ -423,7 +423,7 @@ jobs:
   apply:
     needs: [policy, agent, check, submit]
     if: ${{ !cancelled() && needs.policy.result == 'success' && needs.submit.outputs.review-url == '' }}
-    uses: ckyrouac/agentic-job/.github/workflows/apply.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/apply.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     secrets:
       SAFE_OUTPUTS_PAT: ${{ secrets.SAFE_OUTPUTS_PAT }}
     permissions:
@@ -507,7 +507,7 @@ jobs:
   prose-policy:
     needs: [policy, prose-config]
     if: ${{ needs.policy.outputs.admitted == 'true' && needs.prose-config.outputs.enabled == 'true' }}
-    uses: ckyrouac/agentic-job/.github/workflows/policy.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/policy.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     permissions:
       contents: read
       actions: read
@@ -560,7 +560,7 @@ jobs:
           BINARY: ${{ needs.prose-policy.outputs.binary-artifact-id }}
           POLICY: ${{ needs.prose-policy.outputs.policy-artifact-id }}
         run: |
-          [[ "$SOURCE_REPOSITORY" == ckyrouac/agentic-job && "$SOURCE_SHA" == aa0bee2eaa483184f70bb26386b998805d359aec ]] || exit 1
+          [[ "$SOURCE_REPOSITORY" == ckyrouac-dev/agentic-job && "$SOURCE_SHA" == aa0bee2eaa483184f70bb26386b998805d359aec ]] || exit 1
           [[ "$BINARY" =~ ^[1-9][0-9]*$ && "$POLICY" =~ ^[1-9][0-9]*$ ]] || exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -648,7 +648,7 @@ jobs:
         run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Join the tailnet and mint the advisory job's key
         id: tailnet
-        uses: ckyrouac/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+        uses: ckyrouac-dev/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         with:
           hostname: prose-register-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
@@ -754,7 +754,7 @@ jobs:
   prose-check:
     needs: [prose-policy, prose-agent]
     if: ${{ !cancelled() && needs.prose-policy.result == 'success' && needs.prose-agent.outputs.safe-outputs-artifact-id != '' }}
-    uses: ckyrouac/agentic-job/.github/workflows/check.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/check.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     permissions:
       contents: read
       actions: read
@@ -801,7 +801,7 @@ jobs:
     concurrency:
       group: prose-publish-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: false
-    uses: ckyrouac/agentic-job/.github/workflows/apply.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/apply.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     permissions:
       contents: read
       issues: read

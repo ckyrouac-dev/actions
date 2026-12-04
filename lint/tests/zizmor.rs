@@ -70,10 +70,10 @@ fn online_self_pins_survive_main_advancing() {
         let text =
             std::fs::read_to_string(root.join(format!(".github/workflows/{file}.yml"))).unwrap();
         for line in text.lines() {
-            if let Some((_, pin)) = line.split_once("uses: ckyrouac/actions/")
+            if let Some((_, pin)) = line.split_once("uses: ckyrouac-dev/actions/")
                 && pin.contains(" # from main")
             {
-                pins.push(format!("      - uses: ckyrouac/actions/{pin}\n"));
+                pins.push(format!("      - uses: ckyrouac-dev/actions/{pin}\n"));
             }
         }
     }
@@ -105,7 +105,7 @@ fn online_self_pins_survive_main_advancing() {
     // Use a fixed historical pin, not today's wrapper pins: a Renovate PR
     // may legitimately update every wrapper pin to main's current tip.
     // This is the failing pin from run 42488914465, now behind main.
-    let historical = "      - uses: ckyrouac/actions/admit@9dbbb0df96fee81f5f25ef530ff244c202bee078 # from main\n";
+    let historical = "      - uses: ckyrouac-dev/actions/admit@9dbbb0df96fee81f5f25ef530ff244c202bee078 # from main\n";
     let (status, diagnostics) = audit(historical);
     assert!(status.success(), "{diagnostics}");
     let (status, diagnostics) = audit(&historical.replace("# from main", "# main"));

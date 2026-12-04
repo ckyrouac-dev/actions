@@ -104,8 +104,8 @@ fn owners_are_positive_safe_integer_ids_and_only_exact_listed_ids_are_admitted()
     let owners = owners.as_hash().unwrap();
     assert!(!owners.is_empty());
     assert_eq!(
-        owners[&Yaml::String("ckyrouac".to_owned())].as_i64(),
-        Some(2_886_111)
+        owners[&Yaml::String("ckyrouac-dev".to_owned())].as_i64(),
+        Some(324_118_703)
     );
     for (login, id) in owners {
         let id = id.as_i64().unwrap();
@@ -153,7 +153,7 @@ fn deployment_defaults_and_outputs() {
     for (text, expected) in [
         (
             ours.as_str(),
-            "agent-config-repo=ckyrouac/agenthome\nagent-model=claude-opus-5-5\n",
+            "agent-config-repo=ckyrouac-dev/agenthome\nagent-model=claude-opus-5-5\n",
         ),
         (
             r#"{"agent-config-repo":"example/home","agent-model":"devstral-small-latest"}"#,
