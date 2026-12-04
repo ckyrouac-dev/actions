@@ -35,8 +35,8 @@ jobs:
       agent-model: ${{ steps.deployment.outputs.agent-model }}
       agent-config-repo: ${{ steps.deployment.outputs.agent-config-repo }}
     steps:
-      - uses: ckyrouac-dev/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
-      - uses: ckyrouac-dev/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/admit@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
+      - uses: ckyrouac-dev/actions/deployment@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         id: deployment
 
   policy:
@@ -255,7 +255,7 @@ jobs:
       # organization may already set for an OAuth client of another use.
       - name: Join the tailnet and mint the agent job's key
         id: tailnet
-        uses: ckyrouac-dev/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+        uses: ckyrouac-dev/actions/tailscale@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         with:
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
@@ -648,7 +648,7 @@ jobs:
         run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Join the tailnet and mint the advisory job's key
         id: tailnet
-        uses: ckyrouac-dev/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+        uses: ckyrouac-dev/actions/tailscale@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         with:
           hostname: prose-register-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
