@@ -1,4 +1,4 @@
-# cgwalters-agentic-job: an agent run of ckyrouac/agentic-job with
+# cgwalters-agentic-job: an agent run of ckyrouac-dev/agentic-job with
 # everything that is this deployment's and not the generic project's: the
 # tailnet join, the inference proxy and its audience, the runner, the agent
 # and its model. Every repository of ours calls this one file at main. Any
@@ -8,7 +8,7 @@
 # has a caller to copy.
 #
 # The policy, check and apply workflows and the prepare, secure-host and run
-# actions are ckyrouac/agentic-job's at a release (its
+# actions are ckyrouac-dev/agentic-job's at a release (its
 # docs/workflow.md, "The pieces, and an agent job of your own"); the
 # register job is this file's and the agent job is cgwalters-agent.yml,
 # called by local path so at this file's commit, so that the tailnet join
@@ -255,19 +255,19 @@ jobs:
       # gets identity tokens with this file's `job_workflow_ref`, which the
       # broker and the tailnet admit: refuse an owner not ours here, on a
       # hosted runner, before that job is scheduled.
-      - uses: ckyrouac/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         if: ${{ inputs.kind != 'review' }}
       # Moving main must not replace privileged code behind a reviewed pin.
-      - uses: ckyrouac/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         if: ${{ inputs.kind == 'review' }}
       # The model and configuration repository defaults below, from
       # deployment/deployment.json, so that a second deployment's copy sets
       # them there rather than in this file (its copy repoints these
       # `uses:` lines at itself too, which GitHub requires be literal).
-      - uses: ckyrouac/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         id: deployment
         if: ${{ inputs.kind != 'review' }}
-      - uses: ckyrouac/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         id: review-deployment
         if: ${{ inputs.kind == 'review' }}
       # Trusted pinned code only; no target checkout and no write token.
@@ -620,7 +620,7 @@ jobs:
   # on no event here.
   policy:
     needs: target
-    uses: ckyrouac/agentic-job/.github/workflows/policy.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/policy.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     # The write scopes are for the notify job alone, which posts the one
     # status comment; the policy job itself downscopes to read. The apply
     # token lets notify post it on an item of another repository, which the
@@ -731,7 +731,7 @@ jobs:
         env:
           SOURCE_REPOSITORY: ${{ needs.policy.outputs.source-repository }}
           SOURCE_SHA: ${{ needs.policy.outputs.source-sha }}
-          EXPECTED_REPOSITORY: ckyrouac/agentic-job
+          EXPECTED_REPOSITORY: ckyrouac-dev/agentic-job
           BINARY: ${{ needs.policy.outputs.binary-artifact-id }}
           POLICY: ${{ needs.policy.outputs.policy-artifact-id }}
         run: |
@@ -840,7 +840,7 @@ jobs:
       # organization may already set for an OAuth client of another use.
       - name: Join the tailnet and mint the agent job's key
         id: tailnet
-        uses: ckyrouac/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+        uses: ckyrouac-dev/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
         with:
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
@@ -972,7 +972,7 @@ jobs:
       actions: read
       id-token: write
     # No secret crosses this boundary.
-    uses: ckyrouac/agentic-job/.github/workflows/check.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/check.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     with:
       policy: ${{ toJSON(needs.policy.outputs) }}
       safe-outputs-artifact-id: ${{ needs.agent.outputs.safe-outputs-artifact-id }}
@@ -1126,7 +1126,7 @@ jobs:
     # Reviews publish only through checked submit, never through the PAT or
     # as an unbound comment. The reusable apply concludes even on check refusal.
     if: ${{ always() && inputs.kind != 'review' && !inputs.research-artifact-only && needs.policy.result == 'success' }}
-    uses: ckyrouac/agentic-job/.github/workflows/apply.yml@aa0bee2eaa483184f70bb26386b998805d359aec
+    uses: ckyrouac-dev/agentic-job/.github/workflows/apply.yml@aa0bee2eaa483184f70bb26386b998805d359aec
     # The caller's token for applying, under the generic name both workflows
     # declare: only the apply job reads it, in the environment
     # `apply-environment` names. Named, never inherited. No repository

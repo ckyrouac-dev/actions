@@ -1,21 +1,21 @@
-# ckyrouac/actions
+# ckyrouac-dev/actions
 
 > This text is LLM generated.
 
-GitHub Actions and reusable workflows for `ckyrouac` repositories. Actions live
+GitHub Actions and reusable workflows for `ckyrouac-dev` repositories. Actions live
 in their corresponding directories; the agent deployment is described below.
 
 ## Agent deployment
 
 [`cgwalters-agentic-job.yml`](.github/workflows/cgwalters-agentic-job.yml) is
-the dispatch wrapper for [`ckyrouac/agentic-job`](https://github.com/ckyrouac/agentic-job),
+the dispatch wrapper for [`ckyrouac-dev/agentic-job`](https://github.com/ckyrouac-dev/agentic-job),
 pinned at `aa0bee2eaa483184f70bb26386b998805d359aec`. Its shared runner job is
 [`cgwalters-agent.yml`](.github/workflows/cgwalters-agent.yml). The event-review
 wrapper is [`cgwalters-review.yml`](.github/workflows/cgwalters-review.yml); it
 uses the same deployment and runner boundaries.
 
 Defaults are Claude (`claude-opus-5-5`), 500 AIC, and at most 400 requests.
-The agent configuration repository is `ckyrouac/agenthome`; use
+The agent configuration repository is `ckyrouac-dev/agenthome`; use
 `agent-config-path: opencode` for both Claude and OpenCode. Agenthome documents
 that Claude loads its `opencode/CLAUDE.md` from that path.
 
@@ -24,12 +24,12 @@ at `http://100.105.16.125:18080`, with audience `praxis-credential-broker`.
 Praxis is alpha software. The endpoint and audience are deployment settings,
 not proof that the broker is online or that a live run has succeeded.
 
-The `ckyrouac` Tailscale federation entry in
+The `ckyrouac-dev` Tailscale federation entry in
 [`tailscale/tailnets.json`](tailscale/tailnets.json) uses OAuth client
 `T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL`, audience
 `api.tailscale.com/T8YNYDDg5R11CNTRL-kJXRLwAZcg11CNTRL`, and tag
 `tag:gh-runner`. The [`admit`](admit/owners.json) allowlist checks GitHub
-owner IDs and includes `ckyrouac` ID `2886111`. These values configure access;
+owner IDs and includes `ckyrouac-dev` ID `324118703`. These values configure access;
 the tailnet join and broker registration require live deployment verification.
 
 Call the dispatch wrapper from a workflow in a public repository:
@@ -37,7 +37,7 @@ Call the dispatch wrapper from a workflow in a public repository:
 ```yaml
 jobs:
   run:
-    uses: ckyrouac/actions/.github/workflows/cgwalters-agentic-job.yml@main
+    uses: ckyrouac-dev/actions/.github/workflows/cgwalters-agentic-job.yml@main
     permissions:
       contents: read
       issues: write
@@ -76,7 +76,7 @@ on:
 permissions: {}
 jobs:
   lock:
-    uses: ckyrouac/actions/.github/workflows/lock-new-items.yml@main
+    uses: ckyrouac-dev/actions/.github/workflows/lock-new-items.yml@main
     permissions:
       issues: write
 ```

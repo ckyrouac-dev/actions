@@ -39,7 +39,7 @@ fn host_source(text: &str, name: &str) -> String {
     assert!(
         host == LOCAL_HOST
             || host
-                .strip_prefix("ckyrouac/actions/secure-host@")
+                .strip_prefix("ckyrouac-dev/actions/secure-host@")
                 .is_some_and(|sha| sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit())),
         "untrusted or mutable host reference: {host}"
     );
@@ -1192,7 +1192,7 @@ fn ordinary_review_submit_fails_closed_and_never_enters_pat_apply() {
 fn ordinary_review_privileged_dependencies_are_exclusive_literal_pins() {
     let workflow = yaml(&read(DISPATCH));
     for (job, action) in [("target", "admit"), ("target", "deployment")] {
-        let prefix = format!("ckyrouac/actions/{action}@");
+        let prefix = format!("ckyrouac-dev/actions/{action}@");
         let steps: Vec<_> = workflow["jobs"][job]["steps"]
             .as_vec()
             .unwrap()
@@ -1267,7 +1267,7 @@ fn ordinary_review_privileged_dependencies_are_exclusive_literal_pins() {
         let reference = joins[0]["uses"]
             .as_str()
             .unwrap()
-            .strip_prefix("ckyrouac/actions/tailscale@")
+            .strip_prefix("ckyrouac-dev/actions/tailscale@")
             .unwrap();
         assert_eq!(reference.len(), 40, "{file}");
         assert!(reference.bytes().all(|b| b.is_ascii_hexdigit()), "{file}");
@@ -1760,7 +1760,7 @@ fn register_job(text: &str) {
     includes(
         body,
         &[
-            "EXPECTED_REPOSITORY: ckyrouac/agentic-job",
+            "EXPECTED_REPOSITORY: ckyrouac-dev/agentic-job",
             "[[ \"$BINARY\" =~ ^[1-9][0-9]*$ && \"$POLICY\" =~ ^[1-9][0-9]*$ ]] ||",
             "mint: 'true'",
             "artifact-ids: ${{ needs.policy.outputs.binary-artifact-id }},${{ needs.policy.outputs.policy-artifact-id }}",
@@ -1796,12 +1796,12 @@ fn wrapper_release_and_order(text: &str) {
     let has_prose = text.contains("\n  prose-policy:\n");
     assert_eq!(calls.len(), if has_prose { 6 } else { 3 }, "{file}");
     assert_eq!(
-        text.matches("uses: ckyrouac/agentic-job/").count(),
+        text.matches("uses: ckyrouac-dev/agentic-job/").count(),
         if has_prose { 6 } else { 3 },
         "{file}"
     );
     for (index, call) in calls.iter().enumerate() {
-        assert!(call.starts_with("ckyrouac/agentic-job/"), "{file}");
+        assert!(call.starts_with("ckyrouac-dev/agentic-job/"), "{file}");
         assert_eq!(
             call.split_once('@').unwrap().1,
             if index < 3 { PIN } else { PROSE_PIN },
@@ -1954,7 +1954,7 @@ fn wrappers_forward_the_configured_write_policy_to_the_host_action() {
             .find(|step| {
                 step["uses"]
                     .as_str()
-                    .is_some_and(|s| s.starts_with("ckyrouac/actions/secure-host@"))
+                    .is_some_and(|s| s.starts_with("ckyrouac-dev/actions/secure-host@"))
             })
             .unwrap();
         assert_eq!(
@@ -2188,7 +2188,7 @@ fn smoke_source(text: &str) {
 
 #[test]
 fn separate_immutable_host_pin_retains_wrapper_and_smoke_contracts() {
-    let direct = format!("ckyrouac/actions/secure-host@{}", "a".repeat(40));
+    let direct = format!("ckyrouac-dev/actions/secure-host@{}", "a".repeat(40));
     assert!(!PIN.starts_with(&"a".repeat(40)));
     for (file, name) in [(AGENT, "agent"), (SMOKE, "wrapper-runner")] {
         let text = read(file);
@@ -2202,12 +2202,12 @@ fn separate_immutable_host_pin_retains_wrapper_and_smoke_contracts() {
             smoke_source(&fixture);
         }
         for invalid in [
-            "ckyrouac/actions/secure-host@main".to_owned(),
-            "ckyrouac/actions/secure-host@v0.6.9".to_owned(),
-            format!("ckyrouac/actions/secure-host@{}", "a".repeat(39)),
-            format!("ckyrouac/actions/secure-host@{}g", "a".repeat(39)),
+            "ckyrouac-dev/actions/secure-host@main".to_owned(),
+            "ckyrouac-dev/actions/secure-host@v0.6.9".to_owned(),
+            format!("ckyrouac-dev/actions/secure-host@{}", "a".repeat(39)),
+            format!("ckyrouac-dev/actions/secure-host@{}g", "a".repeat(39)),
             format!(
-                "ckyrouac/actions/secure-host/extra@{}",
+                "ckyrouac-dev/actions/secure-host/extra@{}",
                 "a".repeat(40)
             ),
             format!("other/actions/secure-host@{}", "a".repeat(40)),
@@ -2294,7 +2294,7 @@ fn review_history_is_opt_in_and_written_before_the_agent_runs() {
         "if: ${{ inputs.review-history != '' }}",
         "PULL: ${{ inputs.review-history }}",
         "agentic-job review history --output .agentic-job/review-history.json ||",
-        "uses: ckyrouac/actions/secure-host@",
+        "uses: ckyrouac-dev/actions/secure-host@",
         "uses: ./.agentic-job-source/run",
     ];
     let positions: Vec<_> = order
@@ -2568,8 +2568,8 @@ fn prose_runner_only_migration_keeps_oidc_and_writes_out_of_agent_job() {
     };
     assert!(index("prepare") < index("runner-setup.py admit"));
     assert!(index("runner-setup.py admit") < index("config --host"));
-    assert!(index("config --host") < index("ckyrouac/actions/secure-host"));
-    assert!(index("ckyrouac/actions/secure-host") < index("runner-setup.py setup"));
+    assert!(index("config --host") < index("ckyrouac-dev/actions/secure-host"));
+    assert!(index("ckyrouac-dev/actions/secure-host") < index("runner-setup.py setup"));
     assert!(index("runner-setup.py setup") < index("node workflow/prose.mjs"));
     assert_eq!(
         steps[index("node workflow/prose.mjs")]["if"].as_str(),

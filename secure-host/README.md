@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@<sha>
         with: {persist-credentials: false}
-      - uses: ckyrouac/actions/secure-host@<sha>  # runs as root: pin it
+      - uses: ckyrouac-dev/actions/secure-host@<sha>  # runs as root: pin it
         with: {egress: write-policy}
       - run: make test artifact              # produces the single payload file, artifact; no root
       - id: hash
@@ -216,7 +216,7 @@ release, then a pin update here.
 
 The pin is **v0.6.16**, built from agentic-job `2a36e1b`; its release and
 image verification succeeded in [release run
-44126840510](https://github.com/ckyrouac/agentic-job/actions/runs/44126840510).
+44126840510](https://github.com/ckyrouac-dev/agentic-job/actions/runs/44126840510).
 Its immutable image digest is
 `sha256:f0da375d69800befddc79bbcd4722555022ed23427607c2297b933dccfdb28d2`.
 The [adoption checkpoint](docs/evidence.md#adoption-checkpoint-2026-11-15)

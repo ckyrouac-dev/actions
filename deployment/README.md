@@ -8,7 +8,7 @@ the wrappers' defaults. The dispatch wrapper uses them only where neither
 its input nor the calling repository's variable sets the value; the review
 wrapper, which has no inputs, reads `agent-model` and `agent-config-repo` from
 its admit job where their variables are unset. The copy must still repoint the wrappers'
-`uses: ckyrouac/actions/...` lines at itself, which GitHub requires
+`uses: ckyrouac-dev/actions/...` lines at itself, which GitHub requires
 be literal: until it does, it reads this repository's file.
 
 | Key | Output | Wrapper input, else variable |
@@ -20,6 +20,6 @@ Every key is required and no other is accepted, so a misspelt key fails
 the run instead of leaving the setting at this deployment's value.
 
 ```yaml
-- uses: ckyrouac/actions/deployment@main
+- uses: ckyrouac-dev/actions/deployment@main
   id: deployment
 ```

@@ -1,14 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>ckyrouac/actions//renovate/runners"],
+  "extends": ["github>ckyrouac-dev/actions//renovate/runners"],
   "customManagers": [
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/(?:cgwalters-review|cgwalters-agentic-job|cgwalters-agent|secure-host)\\.yml$/"],
-      "matchStrings": ["uses: ckyrouac/actions/(?:admit|deployment|tailscale|secure-host)@(?<currentDigest>[0-9a-f]{40}) # from main"],
+      "matchStrings": ["uses: ckyrouac-dev/actions/(?:admit|deployment|tailscale|secure-host)@(?<currentDigest>[0-9a-f]{40}) # from main"],
       "currentValueTemplate": "main",
       "depNameTemplate": "review-actions",
-      "packageNameTemplate": "https://github.com/ckyrouac/actions",
+      "packageNameTemplate": "https://github.com/ckyrouac-dev/actions",
       "datasourceTemplate": "git-refs"
     }
   ],
@@ -17,7 +17,7 @@
       "description": "Update the review wrapper's own-action commits together through review, even without release tags",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["git-refs"],
-      "matchPackageNames": ["https://github.com/ckyrouac/actions"],
+      "matchPackageNames": ["https://github.com/ckyrouac-dev/actions"],
       "enabled": true,
       "groupName": "review actions",
       "automerge": false

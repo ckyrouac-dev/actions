@@ -24,7 +24,7 @@ does:
 ```json
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>ckyrouac/actions//renovate/runners"]
+  "extends": ["github>ckyrouac-dev/actions//renovate/runners"]
 }
 ```
 

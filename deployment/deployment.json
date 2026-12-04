@@ -1,4 +1,4 @@
 {
-  "agent-config-repo": "ckyrouac/agenthome",
+  "agent-config-repo": "ckyrouac-dev/agenthome",
   "agent-model": "claude-opus-5-5"
 }
