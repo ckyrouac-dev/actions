@@ -214,14 +214,15 @@ attestation with `gh attestation verify`, against the signer in
 branch, on a GitHub-hosted runner. Every host fix takes an agentic-job
 release, then a pin update here.
 
-The pin is **v0.6.16**, built from agentic-job `2a36e1b`; its release and
-image verification succeeded in [release run
-44126840510](https://github.com/ckyrouac-dev/agentic-job/actions/runs/44126840510).
+The pin is **v0.6.21**, built from agentic-job `298b30c` and published under
+the ckyrouac-dev organization; its release and image verification succeeded
+in [release run
+47436688902](https://github.com/ckyrouac-dev/agentic-job/actions/runs/47436688902).
 Its immutable image digest is
-`sha256:f0da375d69800befddc79bbcd4722555022ed23427607c2297b933dccfdb28d2`.
+`sha256:a349d8f792476ecb9ea839b72a270fa3e76547a7cb63b4271b6d67e06a5bbcf9`.
 The [adoption checkpoint](docs/evidence.md#adoption-checkpoint-2026-11-15)
 records the previous v0.6.14 pin's attestation and hosted Ubuntu results, not
-a fresh host canary for v0.6.16. Under
+a fresh host canary for v0.6.21. Under
 `deny-runner-reads` it discards all new host core dumps
 ([agentic-job#3154](https://github.com/cgwalters-forge/agentic-job/pull/3154)),
 so a step cannot force another process of the runner's user to dump core

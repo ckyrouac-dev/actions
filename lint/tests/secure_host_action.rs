@@ -263,8 +263,8 @@ fn checked_in_pin_and_signer_are_valid_and_written_as_outputs() {
     assert_eq!(
         fs::read_to_string(secure_host().join("Containerfile.pin")).unwrap(),
         concat!(
-            "FROM ghcr.io/ckyrouac/secure-host:v0.6.16@sha256:",
-            "f0da375d69800befddc79bbcd4722555022ed23427607c2297b933dccfdb28d2\n"
+            "FROM ghcr.io/ckyrouac-dev/secure-host:v0.6.21@sha256:",
+            "a349d8f792476ecb9ea839b72a270fa3e76547a7cb63b4271b6d67e06a5bbcf9\n"
         )
     );
     let out = step(PIN_STEP).run(&temp, &[("ACTION", &secure_host())], &[]);
@@ -273,8 +273,8 @@ fn checked_in_pin_and_signer_are_valid_and_written_as_outputs() {
     assert_eq!(
         output,
         concat!(
-            "image=ghcr.io/ckyrouac/secure-host@sha256:",
-            "f0da375d69800befddc79bbcd4722555022ed23427607c2297b933dccfdb28d2\n",
+            "image=ghcr.io/ckyrouac-dev/secure-host@sha256:",
+            "a349d8f792476ecb9ea839b72a270fa3e76547a7cb63b4271b6d67e06a5bbcf9\n",
             "repository=ckyrouac-dev/agentic-job\n",
             "cert-identity=https://github.com/ckyrouac-dev/agentic-job/",
             ".github/workflows/release.yml@refs/heads/main\n",
