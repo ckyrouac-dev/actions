@@ -255,19 +255,19 @@ jobs:
       # gets identity tokens with this file's `job_workflow_ref`, which the
       # broker and the tailnet admit: refuse an owner not ours here, on a
       # hosted runner, before that job is scheduled.
-      - uses: ckyrouac-dev/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/admit@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         if: ${{ inputs.kind != 'review' }}
       # Moving main must not replace privileged code behind a reviewed pin.
-      - uses: ckyrouac-dev/actions/admit@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/admit@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         if: ${{ inputs.kind == 'review' }}
       # The model and configuration repository defaults below, from
       # deployment/deployment.json, so that a second deployment's copy sets
       # them there rather than in this file (its copy repoints these
       # `uses:` lines at itself too, which GitHub requires be literal).
-      - uses: ckyrouac-dev/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/deployment@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         id: deployment
         if: ${{ inputs.kind != 'review' }}
-      - uses: ckyrouac-dev/actions/deployment@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+      - uses: ckyrouac-dev/actions/deployment@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         id: review-deployment
         if: ${{ inputs.kind == 'review' }}
       # Trusted pinned code only; no target checkout and no write token.
@@ -840,7 +840,7 @@ jobs:
       # organization may already set for an OAuth client of another use.
       - name: Join the tailnet and mint the agent job's key
         id: tailnet
-        uses: ckyrouac-dev/actions/tailscale@53695e2c05f4724ae58f4a92e7e6a376e528b92b # from main
+        uses: ckyrouac-dev/actions/tailscale@fb33c3a94a3b9a67e032bf2f600c7bbd09a0d322 # from main
         with:
           hostname: agentic-job-${{ github.run_id }}-${{ github.run_attempt }}
           oauth-client-id: ${{ vars.AGENTIC_JOB_TAILSCALE_OAUTH_CLIENT_ID }}
